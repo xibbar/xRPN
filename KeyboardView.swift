@@ -17,21 +17,25 @@ struct KeyboardView: View {
                     SymbolKey(systemName: "questionmark", height: 27, color: Color.gray, cornerRadius: 5, action: {
                         
                     })
+                    .accessibilityIdentifier("key.help")
                     .padding(.bottom, 3)
                     SymbolKey(systemName: "airplane", height: 27, color: Color.gray,
                              cornerRadius: 5, action: {
                         
                     })
+                        .accessibilityIdentifier("key.airplane")
                         .padding(.bottom, 3)
                     SymbolKey(systemName: "building.2", height: 27, color: Color.gray,
                              cornerRadius: 5, action: {
                         calculator.insertTsuboFactor()
                     })
+                    .accessibilityIdentifier("key.tsubo")
                     .padding(.bottom, 3)
                     SymbolKey(systemName: "yensign.square", height: 27, color: Color.gray,
                              cornerRadius: 5, action: {
                         calculator.insertTaxFactor()
                     })
+                        .accessibilityIdentifier("key.tax")
                         .padding(.bottom, 3)
                     SymbolKey(systemName: "arrow.turn.right.up", height: 140, color: Color.green, action: {
                         calculator.enter()
@@ -110,6 +114,7 @@ struct KeyboardView: View {
                 SymbolKey(systemName: "arrow.left.and.right", color: Color.gray, action: {
                     calculator.swapXY()
                 })
+                    .accessibilityIdentifier("key.swap")
                     .padding(.bottom, 3)
                 SymbolKey(systemName: "delete.left", color: Color.gray, action: {
                     calculator.deleteLastCharacter()
@@ -120,6 +125,7 @@ struct KeyboardView: View {
                 SymbolKey(systemName: "arrowtriangle.down", color: Color.gray, action: {
                     calculator.drop()
                 })
+                    .accessibilityIdentifier("key.drop")
                     .padding(.bottom, 3)
                 SymbolKey(label: "AC", systemName: "clear", width: 140, color: Color.pink, action: {
                     calculator.clearAll()

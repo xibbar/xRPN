@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 
 final class CalculatorUITests: XCTestCase {
     @MainActor
@@ -53,5 +54,34 @@ final class CalculatorUITests: XCTestCase {
         expect(app, "entry", "3")
         press(app, "-")
         expect(app, "stack.top", "7")
+    }
+
+    @MainActor
+    func testKeyboardAndStackFitWindow() {
+        let app = launch()
+        let device = XCUIDevice.shared
+        let original = device.orientation.isValidInterfaceOrientation ? device.orientation : .portrait
+        defer { device.orientation = original }
+        let orientations: [UIDeviceOrientation] = UIDevice.current.userInterfaceIdiom == .pad
+            ? [.portrait, .landscapeLeft] : [.portrait]
+        for orientation in orientations {
+            device.orientation = orientation
+            press(app, "clear", "8", "enter", "6")
+            expect(app, "stack.top", "8")
+            expect(app, "entry", "6")
+            let window = app.windows.firstMatch.frame
+            XCTAssertEqual(window.width > window.height, orientation.isLandscape)
+            let keys = app.buttons.allElementsBoundByIndex.filter {
+                $0.identifier.hasPrefix("key.")
+            }
+            XCTAssertEqual(keys.count, 25)
+            for element in keys + [app.staticTexts["entry"], app.staticTexts["stack.top"]] {
+                XCTAssertTrue(window.contains(element.frame), "\(element.identifier) outside \(window)")
+                XCTAssertTrue(element.isHittable, element.identifier)
+            }
+            XCTAssertLessThanOrEqual(app.staticTexts["stack.top"].frame.maxY, app.staticTexts["entry"].frame.minY)
+            press(app, "-")
+            expect(app, "stack.top", "2")
+        }
     }
 }
