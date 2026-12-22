@@ -7,9 +7,9 @@ struct RPNEngine: Equatable {
     }
 
     enum Action {
-        case inputDigits(String), inputDecimalPoint, enter, deleteLastCharacter, drop, clearAll
+        case toggleSign, inputDigits(String), inputDecimalPoint, enter, deleteLastCharacter, drop, clearAll
         case calculate(Operation), swapXY, commitEntry, insertTaxFactor, insertTsuboFactor
-        case move(IndexSet, to: Int), remove(IndexSet)
+        case move(IndexSet, to: Int), remove(IndexSet), factor(Decimal), recall(Decimal)
     }
 
     enum Failure: Error {
@@ -30,6 +30,16 @@ struct RPNEngine: Equatable {
     // すべての検証を変更前に済ませ、失敗した場合は状態を維持する。
     mutating func apply(_ action: Action) throws {
         switch action {
+        case .toggleSign:
+            if !entry.isEmpty {
+                shouldReplaceEntry = false
+                if entry.first == "-" { entry.removeFirst() }
+                else { entry.insert("-", at: entry.startIndex) }
+            } else if !stack.isEmpty {
+                stack[0] = -stack[0]
+            } else {
+                entry = "-0"
+            }
         case .inputDigits(let digits):
             guard digits == "00" || (digits.utf8.count == 1 && digits.utf8.allSatisfy({ (48...57).contains($0) })) else {
                 throw Failure.invalidKey
@@ -37,9 +47,9 @@ struct RPNEngine: Equatable {
             if shouldReplaceEntry {
                 shouldReplaceEntry = false
                 entry = digits
-            } else if entry == "0" {
+            } else if entry == "0" || entry == "-0" {
                 guard digits != "0", digits != "00" else { throw Failure.invalidKey }
-                entry = digits
+                entry = (entry.hasPrefix("-") ? "-" : "") + digits
             } else {
                 entry += digits
             }
@@ -64,6 +74,7 @@ struct RPNEngine: Equatable {
             guard !entry.isEmpty else { throw Failure.invalidKey }
             shouldReplaceEntry = false
             entry.removeLast()
+            if entry == "-" { clearEntry() }
         case .drop:
             if !entry.isEmpty { clearEntry() }
             else if !stack.isEmpty { stack.removeFirst() }
@@ -79,6 +90,14 @@ struct RPNEngine: Equatable {
             stack.swapAt(0, 1)
         case .calculate(let operation):
             try calculate(operation)
+        case .factor(let value):
+            guard !value.isNaN, value > 0 else { throw Failure.invalidNumber }
+            try setConstant(NSDecimalNumber(decimal: value).stringValue)
+        case .recall(let value):
+            guard !value.isNaN else { throw Failure.invalidNumber }
+            if !shouldReplaceEntry { try commitEntry() }
+            clearEntry()
+            stack.insert(value, at: 0)
         case .insertTaxFactor:
             try setConstant("1.1")
         case .insertTsuboFactor:
@@ -120,10 +139,10 @@ struct RPNEngine: Equatable {
     }
 
     // Decimal(string:) が長い入力を黙って丸めた場合も確定しない。
-    private var entryValue: Decimal? {
+    var entryValue: Decimal? {
         guard let value = Decimal(string: entry, locale: Locale(identifier: "en_US_POSIX")),
               !value.isNaN else { return nil }
-        let parts = entry.split(separator: ".", omittingEmptySubsequences: false)
+        let parts = entry.drop(while: { $0 == "-" }).split(separator: ".", omittingEmptySubsequences: false)
         guard parts.count <= 2 else { return nil }
         let integer = parts[0].drop(while: { $0 == "0" })
         var normalized = integer.isEmpty ? "0" : String(integer)
@@ -132,6 +151,7 @@ struct RPNEngine: Equatable {
             while fraction.last == "0" { fraction.removeLast() }
             if !fraction.isEmpty { normalized += "." + fraction }
         }
+        if entry.hasPrefix("-") && normalized != "0" { normalized = "-" + normalized }
         return NSDecimalNumber(decimal: value).stringValue == normalized ? value : nil
     }
 

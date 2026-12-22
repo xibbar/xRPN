@@ -6,7 +6,37 @@ final class CalculatorModel: ObservableObject {
     struct StackRow: Identifiable, Equatable {
         let id: UUID
         let value: Decimal
+        var copyText: String { NSDecimalNumber(decimal: value).stringValue }
     }
+
+    struct Calculation: Identifiable {
+        let id = UUID()
+        let left: Decimal
+        let operation: RPNEngine.Operation
+        let right: Decimal
+        let result: Decimal
+    }
+
+    private struct Snapshot {
+        let engine: RPNEngine
+        let ids: [UUID]
+        let history: [Calculation]
+    }
+
+    @Published private var previous: Snapshot?
+    @Published private(set) var history: [Calculation] = []
+    var canUndo: Bool { previous != nil }
+
+    func undo() {
+        guard let previous else { return }
+        engine = previous.engine
+        rowIDs = previous.ids
+        history = previous.history
+        self.previous = nil
+    }
+
+    func recall(_ result: Decimal) { send(.recall(result)) }
+    func insertFactor(_ value: Decimal) { send(.factor(value)) }
 
     @Published private var engine: RPNEngine
     // 表示順のID。値が同じ行でも移動・削除時に区別する。
@@ -32,8 +62,19 @@ final class CalculatorModel: ObservableObject {
     @discardableResult
     private func send(_ action: RPNEngine.Action) -> Bool {
         do {
+            let before = Snapshot(engine: engine, ids: rowIDs, history: history)
             try engine.apply(action)
             updateRowIDs(after: action)
+            if case .calculate(let operation) = action, let result = stack.first {
+                let old = before.engine
+                let left = old.stack[old.entry.isEmpty ? 1 : 0]
+                let right = old.entryValue ?? old.stack[0]
+                history.insert(Calculation(left: left, operation: operation, right: right, result: result), at: 0)
+                if history.count > 100 { history.removeLast() }
+                previous = before
+            } else if engine != before.engine || rowIDs != before.ids {
+                previous = before
+            }
             return true
         } catch {
             feedbackGenerator.notificationOccurred(.warning)
@@ -52,6 +93,7 @@ final class CalculatorModel: ObservableObject {
     }
 
     func inputDigits(_ digits: String) { send(.inputDigits(digits)) }
+    func toggleSign() { send(.toggleSign) }
     func enter() { send(.enter) }
     func inputDecimalPoint() { send(.inputDecimalPoint) }
     func clearAll() { send(.clearAll) }
@@ -110,16 +152,18 @@ final class CalculatorModel: ObservableObject {
         }
     }
 
+    var entryCopyText: String { entry.isEmpty ? "0" : entry }
+
     var formattedEntry: String {
         guard !entry.isEmpty else { return "" }
         let integer = entry.prefix(while: { $0 != "." })
-        let digits = integer.drop(while: { $0 == "0" })
+        let digits = integer.drop(while: { $0 == "0" || $0 == "-" })
         var display = digits.isEmpty ? "0" : ""
         let count = digits.count
         for (index, digit) in digits.enumerated() {
             if index > 0 && (count - index).isMultiple(of: 3) { display.append(",") }
             display.append(digit)
         }
-        return display + entry[integer.endIndex...]
+        return (entry.hasPrefix("-") ? "-" : "") + display + entry[integer.endIndex...]
     }
 }

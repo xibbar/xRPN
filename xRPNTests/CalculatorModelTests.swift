@@ -458,3 +458,84 @@ final class StackDisplayTests: XCTestCase {
         XCTAssertEqual(model.formattedNumber(Decimal(2) / 3), "0.6666667")
     }
 }
+
+@MainActor
+final class CalculatorToolsTests: XCTestCase {
+    func testSignAndDecimalEntry() {
+        let model = CalculatorModel()
+        model.toggleSign()
+        model.inputDigits("2")
+        model.inputDecimalPoint()
+        model.inputDigits("5")
+        model.inputDigits("0")
+        XCTAssertEqual(model.formattedEntry, "-2.50")
+        model.enter()
+        model.toggleSign()
+        model.calculate("+")
+        XCTAssertEqual(model.stack, [0])
+        model.clearAll()
+        model.inputDigits("4")
+        model.toggleSign()
+        model.deleteLastCharacter()
+        XCTAssertEqual(model.entry, "")
+    }
+
+    func testUndoOnlyOnceAndIgnoreInvalidActions() {
+        let model = CalculatorModel(stack: [9, 2])
+        let rows = model.displayRows
+        model.deleteRows(at: [0])
+        model.calculate("+")
+        model.undo()
+        XCTAssertEqual(model.displayRows, rows)
+        XCTAssertFalse(model.canUndo)
+        model.inputDigits("3")
+        model.enter()
+        model.clearAll()
+        model.undo()
+        XCTAssertEqual(model.stack, [3, 9, 2])
+        XCTAssertTrue(model.shouldReplaceEntry)
+        model.undo()
+        XCTAssertEqual(model.entry, "3")
+    }
+
+    func testHistoryAndRecall() {
+        let model = CalculatorModel(stack: [3, 10])
+        model.calculate("-")
+        XCTAssertEqual(model.history.first?.left, 10)
+        XCTAssertEqual(model.history.first?.right, 3)
+        XCTAssertEqual(model.history.first?.result, 7)
+        model.undo()
+        XCTAssertTrue(model.history.isEmpty)
+        model.calculate("-")
+        model.toggleSign()
+        XCTAssertEqual(model.stack, [-7])
+        model.recall(7)
+        XCTAssertEqual(model.stack, [7, -7])
+        model.undo()
+        XCTAssertEqual(model.stack, [-7])
+    }
+
+    func testSettingsInput() {
+        XCTAssertEqual(FactorSettings.number("3,305"), Decimal(3305) / 1000)
+        for invalid in ["-1", "1.2.3", "3a", ""] {
+            XCTAssertNil(FactorSettings.number(invalid))
+        }
+    }
+
+    func testCopyTextKeepsPrecisionAndUndo() {
+        let model = CalculatorModel(stack: [3, 1, 12345])
+        model.calculate("/")
+        XCTAssertEqual(model.displayRows.first?.copyText, "12345")
+        XCTAssertEqual(model.displayRows.last?.copyText, (Decimal(1) / 3).description)
+        XCTAssertNotEqual(model.displayRows.last?.copyText, "0.3333333")
+        model.undo()
+        XCTAssertEqual(model.stack, [3, 1, 12345])
+        for digit in "1234" { model.inputDigits(String(digit)) }
+        model.toggleSign()
+        model.inputDecimalPoint()
+        model.inputDigits("00")
+        XCTAssertEqual(model.entryCopyText, "-1234.00")
+        model.undo()
+        XCTAssertEqual(model.entryCopyText, "-1234.")
+    }
+}

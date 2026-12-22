@@ -75,6 +75,14 @@ final class CalculatorUITests: XCTestCase {
                 $0.identifier.hasPrefix("key.")
             }
             XCTAssertEqual(keys.count, 25)
+            let undo = app.buttons["key.undo"].frame
+            let sign = app.buttons["key.sign"].frame
+            let swap = app.buttons["key.swap"].frame
+            XCTAssertEqual(undo.width, undo.height, accuracy: 1)
+            XCTAssertEqual(sign.midX, swap.midX, accuracy: 1)
+            XCTAssertEqual(sign.height, swap.height, accuracy: 1)
+            XCTAssertLessThan(sign.maxY, swap.minY)
+            XCTAssertEqual(swap.maxY - sign.minY, undo.height, accuracy: 1)
             for element in keys + [app.staticTexts["entry"], app.staticTexts["stack.top"]] {
                 XCTAssertTrue(window.contains(element.frame), "\(element.identifier) outside \(window)")
                 XCTAssertTrue(element.isHittable, element.identifier)
@@ -120,5 +128,52 @@ final class CalculatorUITests: XCTestCase {
         expect(app, "entry", "5")
         press(app, "+")
         expect(app, "stack.top", "8")
+    }
+
+    @MainActor
+    func testSignUndoHistoryAndSettings() {
+        let app = launch()
+        press(app, "8", "enter", "2", "sign", "+")
+        expect(app, "stack.top", "6")
+        press(app, "undo")
+        expect(app, "entry", "-2")
+        XCTAssertFalse(app.buttons["key.undo"].isEnabled)
+        press(app, "+", "clear")
+        app.buttons["history"].tap()
+        app.buttons["history.result"].firstMatch.tap()
+        expect(app, "stack.top", "6")
+        app.buttons["settings"].tap()
+        XCTAssertTrue(app.textFields["taxPercent"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.textFields["tsuboFactor"].exists)
+        app.buttons["キャンセル"].tap()
+        expect(app, "stack.top", "6")
+    }
+
+    @MainActor
+    func testFactorKeyLabelsAndInput() {
+        let app = launch()
+        for (key, title) in [("tsubo", "坪"), ("tax", "税")] {
+            XCTAssertEqual(app.buttons["key." + key].label, title)
+            press(app, "clear", key)
+            XCTAssertNotEqual(app.staticTexts["entry"].label, "0")
+        }
+    }
+
+    @MainActor
+    func testTapToCopyPreservesInputAndUndo() {
+        let app = launch()
+        press(app, "8", "enter", "3", "enter", "5")
+        for id in ["stack.row", "stack.top", "entry"] {
+            app.staticTexts[id].tap()
+            let notice = app.staticTexts["copy.notice"]
+            XCTAssertTrue(notice.waitForExistence(timeout: 2))
+            XCTAssertTrue(notice.waitForNonExistence(timeout: 4))
+        }
+        expect(app, "entry", "5")
+        expect(app, "stack.top", "3")
+        press(app, "undo")
+        expect(app, "entry", "3")
+        press(app, "2", "+")
+        expect(app, "stack.top", "5")
     }
 }

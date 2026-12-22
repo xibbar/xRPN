@@ -6,10 +6,13 @@
 //
 
 import SwiftUI
+import UIKit
 
 struct DisplayView: View {
     @EnvironmentObject private var calculator: CalculatorModel
     @ScaledMetric(relativeTo: .largeTitle) private var rowHeight: CGFloat = 58
+
+    @State private var copyNotice: UUID?
 
     private enum Bottom: Equatable {
         case input(String)
@@ -28,7 +31,7 @@ struct DisplayView: View {
                 List {
                     ForEach(rows) { row in
                         line(calculator.formattedNumber(row.value), color: Color("DisplayLetter"))
-                            .contentShape(Rectangle())
+                            .onTapGesture { copy(row.copyText) }
                             .accessibilityIdentifier(row.id == rows.last?.id ? "stack.top" : "stack.row")
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 Button("削除", role: .destructive) {
@@ -41,6 +44,7 @@ struct DisplayView: View {
                     if showsInput {
                         line(calculator.entry.isEmpty ? "0" : calculator.formattedEntry,
                              color: calculator.entry.isEmpty ? .blue : .orange)
+                            .onTapGesture { copy(calculator.entryCopyText) }
                             .accessibilityIdentifier("entry")
                             .id("input")
                     }
@@ -57,6 +61,31 @@ struct DisplayView: View {
                 }
             }
         }
+        .overlay(alignment: .top) {
+            if copyNotice != nil {
+                Text("コピーしました")
+                    .font(.subheadline)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(.regularMaterial, in: Capsule())
+                    .allowsHitTesting(false)
+                    .accessibilityIdentifier("copy.notice")
+            }
+        }
+        .task(id: copyNotice) {
+            guard copyNotice != nil else { return }
+            do {
+                try await Task.sleep(nanoseconds: 1_500_000_000)
+                copyNotice = nil
+            } catch { return }
+        }
+    }
+
+    private func copy(_ text: String) {
+        UIPasteboard.general.string = text
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        copyNotice = UUID()
+        UIAccessibility.post(notification: .announcement, argument: "コピーしました")
     }
 
     private func line(_ text: String, color: Color) -> some View {
@@ -66,6 +95,8 @@ struct DisplayView: View {
             .minimumScaleFactor(0.5)
             .frame(maxWidth: .infinity, alignment: .trailing)
             .foregroundStyle(color)
+            .contentShape(Rectangle())
+            .accessibilityHint("タップしてコピー")
             .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
     }
 }

@@ -10,32 +10,28 @@ import SwiftUI
 struct KeyboardView: View {
     @EnvironmentObject private var calculator: CalculatorModel
 
+    @AppStorage("taxPercent") private var tax = "10"
+    @AppStorage("tsuboFactor") private var tsubo = "3.305"
+
     var body: some View {
         VStack {
             HStack {
                 VStack {
-                    SymbolKey(systemName: "questionmark", height: 27, color: Color.gray, cornerRadius: 5, action: {
-                        
-                    })
-                    .accessibilityIdentifier("key.help")
-                    .padding(.bottom, 3)
-                    SymbolKey(systemName: "airplane", height: 27, color: Color.gray,
-                             cornerRadius: 5, action: {
-                        
-                    })
-                        .accessibilityIdentifier("key.airplane")
+                    SymbolKey(systemName: "arrow.uturn.backward", color: .gray, action: calculator.undo)
+                        .accessibilityLabel("1つ戻る")
+                        .accessibilityIdentifier("key.undo")
+                        .disabled(!calculator.canUndo)
+                        .opacity(calculator.canUndo ? 1 : 0.5)
                         .padding(.bottom, 3)
-                    SymbolKey(systemName: "building.2", height: 27, color: Color.gray,
+                    TextKey(title: "坪", identifier: "tsubo", height: 27, color: Color.gray,
                              cornerRadius: 5, action: {
-                        calculator.insertTsuboFactor()
+                        calculator.insertFactor(FactorSettings.number(tsubo) ?? Decimal(3305) / 1000)
                     })
-                    .accessibilityIdentifier("key.tsubo")
                     .padding(.bottom, 3)
-                    SymbolKey(systemName: "yensign.square", height: 27, color: Color.gray,
+                    TextKey(title: "税", identifier: "tax", height: 27, color: Color.gray,
                              cornerRadius: 5, action: {
-                        calculator.insertTaxFactor()
+                        calculator.insertFactor(1 + (FactorSettings.number(tax) ?? 10) / 100)
                     })
-                        .accessibilityIdentifier("key.tax")
                         .padding(.bottom, 3)
                     SymbolKey(systemName: "arrow.turn.right.up", height: 140, color: Color.green, action: {
                         calculator.enter()
@@ -111,11 +107,17 @@ struct KeyboardView: View {
                 }
             }
             HStack {
-                SymbolKey(systemName: "arrow.left.and.right", color: Color.gray, action: {
-                    calculator.swapXY()
-                })
-                    .accessibilityIdentifier("key.swap")
-                    .padding(.bottom, 3)
+                VStack(spacing: 11) {
+                    SymbolKey(systemName: "plus.forwardslash.minus", height: 27, color: .gray,
+                              cornerRadius: 5, action: calculator.toggleSign)
+                        .accessibilityLabel("符号を反転")
+                        .accessibilityIdentifier("key.sign")
+                    SymbolKey(systemName: "arrow.left.and.right", height: 27, color: .gray,
+                              cornerRadius: 5, action: calculator.swapXY)
+                        .accessibilityLabel("XとYを入れ替え")
+                        .accessibilityIdentifier("key.swap")
+                }
+                .padding(.bottom, 3)
                 SymbolKey(systemName: "delete.left", color: Color.gray, action: {
                     calculator.deleteLastCharacter()
 
@@ -138,6 +140,7 @@ struct KeyboardView: View {
 }
 struct TextKey: View {
     var title: String
+    var identifier: String? = nil
     var width: CGFloat = 65
     var height: CGFloat = 65
     var color: Color = Color("DarkGray")
@@ -149,7 +152,7 @@ struct TextKey: View {
         Button(title) {
             self.action()
         }
-        .accessibilityIdentifier("key.\(title)")
+        .accessibilityIdentifier("key.\(identifier ?? title)")
         .buttonStyle(CalculatorKeyStyle(height: height, width: width, color: color, pressedColor: pressedColor, cornerRadius: cornerRadius))
     }
 }
