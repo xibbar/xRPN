@@ -30,6 +30,7 @@ struct DisplayView: View {
                 List {
                     ForEach(rows) { row in
                         line(calculator.formattedNumber(row.value), color: Color("DisplayLetter"))
+                            .accessibilityIdentifier(row.id == rows.last?.id ? "stack.top" : "stack.row")
                     }
                     .onMove(perform: calculator.moveRows)
                     .onDelete(perform: calculator.deleteRows)
@@ -37,6 +38,7 @@ struct DisplayView: View {
                     if showsInput {
                         line(calculator.entry.isEmpty ? "0" : calculator.formattedEntry,
                              color: calculator.entry.isEmpty ? .blue : .orange)
+                            .accessibilityIdentifier("entry")
                             .id("input")
                     }
                 }

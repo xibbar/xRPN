@@ -36,7 +36,8 @@ struct KeyboardView: View {
                     SymbolKey(systemName: "arrow.turn.right.up", height: 140, color: Color.green, action: {
                         calculator.enter()
                     })
-                        .padding(.bottom, 3)
+                        .accessibilityIdentifier("key.enter")
+                    .padding(.bottom, 3)
                 }
                 VStack {
                     HStack {
@@ -114,6 +115,7 @@ struct KeyboardView: View {
                     calculator.deleteLastCharacter()
 
                 })
+                    .accessibilityIdentifier("key.backspace")
                     .padding(.bottom, 3)
                 SymbolKey(systemName: "arrowtriangle.down", color: Color.gray, action: {
                     calculator.drop()
@@ -122,6 +124,7 @@ struct KeyboardView: View {
                 SymbolKey(label: "AC", systemName: "clear", width: 140, color: Color.pink, action: {
                     calculator.clearAll()
                 })
+                    .accessibilityIdentifier("key.clear")
                     .padding(.bottom, 3)
             }
         }
@@ -140,6 +143,7 @@ struct TextKey: View {
         Button(title) {
             self.action()
         }
+        .accessibilityIdentifier("key.\(title)")
         .buttonStyle(CalculatorKeyStyle(height: height, width: width, color: color, pressedColor: pressedColor, cornerRadius: cornerRadius))
     }
 }

@@ -15,6 +15,10 @@
 		5395DB9127A2741C005BAB15 /* CalculatorModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5395DB9027A2741C005BAB15 /* CalculatorModel.swift */; };
 		A1D72F9127A2741C005BAB15 /* RPNEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D72F9027A2741C005BAB15 /* RPNEngine.swift */; };
 		53F16DAC2EE921D200C30007 /* xRPNApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53F16DAB2EE921D200C30007 /* xRPNApp.swift */; };
+		B34E09F128D849D1AF620004 /* CalculatorUITests.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = B34E09F128D849D1AF620001 /* CalculatorUITests.swift */;
+		};
 		A34E09F128D849D1AF620004 /* CalculatorModelTests.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = A34E09F128D849D1AF620001 /* CalculatorModelTests.swift */;
@@ -32,11 +36,24 @@
 		A1D72F9027A2741C005BAB15 /* RPNEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RPNEngine.swift; sourceTree = "<group>"; };
 		53F16DAB2EE921D200C30007 /* xRPNApp.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = xRPNApp.swift; sourceTree = "<group>"; };
 		53F16DAD2EE9255600C30007 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B34E09F128D849D1AF620001 /* CalculatorUITests.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = CalculatorUITests.swift;
+			sourceTree = "<group>";
+		};
 		A34E09F128D849D1AF620001 /* CalculatorModelTests.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = CalculatorModelTests.swift;
 			sourceTree = "<group>";
+		};
+		B34E09F128D849D1AF620002 /* xRPNUITests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = xRPNUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
 		};
 		A34E09F128D849D1AF620002 /* xRPNTests.xctest */ = {
 			isa = PBXFileReference;
@@ -63,6 +80,7 @@
 			children = (
 				536B3D242779013200394DC4 /* xRPN */,
 				536B3D232779013200394DC4 /* Products */,
+				B34E09F128D849D1AF620003 /* xRPNUITests */,
 				A34E09F128D849D1AF620003 /* xRPNTests */,
 			);
 			sourceTree = "<group>";
@@ -71,6 +89,7 @@
 			isa = PBXGroup;
 			children = (
 				536B3D222779013200394DC4 /* xRPN.app */,
+				B34E09F128D849D1AF620002 /* xRPNUITests.xctest */,
 				A34E09F128D849D1AF620002 /* xRPNTests.xctest */,
 			);
 			name = Products;
@@ -100,6 +119,12 @@
 			path = "Preview Content";
 			sourceTree = "<group>";
 		};
+		B34E09F128D849D1AF620003 /* xRPNUITests */ = {
+			isa = PBXGroup;
+			children = (B34E09F128D849D1AF620001 /* CalculatorUITests.swift */,);
+			path = xRPNUITests;
+			sourceTree = "<group>";
+		};
 		A34E09F128D849D1AF620003 /* xRPNTests */ = {
 			isa = PBXGroup;
 			children = (A34E09F128D849D1AF620001 /* CalculatorModelTests.swift */,);
@@ -126,6 +151,17 @@
 			productReference = 536B3D222779013200394DC4 /* xRPN.app */;
 			productType = "com.apple.product-type.application";
 		};
+		B34E09F128D849D1AF620008 /* xRPNUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B34E09F128D849D1AF620009;
+			buildPhases = (B34E09F128D849D1AF620005 /* Sources */,);
+			buildRules = ();
+			dependencies = (B34E09F128D849D1AF620007,);
+			name = xRPNUITests;
+			productName = xRPNUITests;
+			productReference = B34E09F128D849D1AF620002;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		A34E09F128D849D1AF620008 /* xRPNTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A34E09F128D849D1AF620009;
@@ -147,6 +183,10 @@
 				LastSwiftUpdateCheck = 1240;
 				LastUpgradeCheck = 2730;
 				TargetAttributes = {
+					B34E09F128D849D1AF620008 = {
+						CreatedOnToolsVersion = 27.3;
+						TestTargetID = 536B3D212779013200394DC4;
+					};
 					A34E09F128D849D1AF620008 = {
 						CreatedOnToolsVersion = 27.3;
 						TestTargetID = 536B3D212779013200394DC4;
@@ -170,6 +210,7 @@
 			projectRoot = "";
 			targets = (
 				536B3D212779013200394DC4 /* xRPN */,
+				B34E09F128D849D1AF620008 /* xRPNUITests */,
 				A34E09F128D849D1AF620008 /* xRPNTests */,
 			);
 		};
@@ -201,6 +242,12 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B34E09F128D849D1AF620005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (B34E09F128D849D1AF620004 /* CalculatorUITests.swift in Sources */,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A34E09F128D849D1AF620005 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -210,6 +257,13 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXContainerItemProxy section */
+		B34E09F128D849D1AF620006 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 536B3D1A2779013200394DC4;
+			proxyType = 1;
+			remoteGlobalIDString = 536B3D212779013200394DC4;
+			remoteInfo = xRPN;
+		};
 		A34E09F128D849D1AF620006 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 536B3D1A2779013200394DC4;
@@ -220,6 +274,11 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXTargetDependency section */
+		B34E09F128D849D1AF620007 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 536B3D212779013200394DC4 /* xRPN */;
+			targetProxy = B34E09F128D849D1AF620006;
+		};
 		A34E09F128D849D1AF620007 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 536B3D212779013200394DC4 /* xRPN */;
@@ -394,6 +453,20 @@
 			};
 			name = Release;
 		};
+		B34E09F128D849D1AF62000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = jp.rabbix.MyRPN.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = xRPN;
+			};
+			name = Debug;
+		};
 		A34E09F128D849D1AF62000A /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -408,6 +481,20 @@
 			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/xRPN.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/xRPN";
 			};
 			name = Debug;
+		};
+		B34E09F128D849D1AF62000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = jp.rabbix.MyRPN.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = xRPN;
+			};
+			name = Release;
 		};
 		A34E09F128D849D1AF62000B /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -442,6 +529,12 @@
 				536B3D322779013C00394DC4 /* Debug */,
 				536B3D332779013C00394DC4 /* Release */,
 			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B34E09F128D849D1AF620009 /* Build configuration list for xRPNUITests */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (B34E09F128D849D1AF62000A /* Debug */, B34E09F128D849D1AF62000B /* Release */,);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};

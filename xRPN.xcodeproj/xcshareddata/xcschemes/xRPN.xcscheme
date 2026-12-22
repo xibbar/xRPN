@@ -12,6 +12,9 @@
          <TestableReference skipped="NO">
             <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="A34E09F128D849D1AF620008" BuildableName="xRPNTests.xctest" BlueprintName="xRPNTests" ReferencedContainer="container:xRPN.xcodeproj"/>
          </TestableReference>
+         <TestableReference skipped="NO">
+            <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="B34E09F128D849D1AF620008" BuildableName="xRPNUITests.xctest" BlueprintName="xRPNUITests" ReferencedContainer="container:xRPN.xcodeproj"/>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction buildConfiguration="Debug" launchStyle="0" useCustomWorkingDirectory="NO" debugDocumentVersioning="YES">

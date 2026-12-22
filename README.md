@@ -61,6 +61,7 @@ Xcode 27.3、Swift 6言語モードで動作確認しています。アプリの
 | [DisplayView.swift](DisplayView.swift) | スタックの下寄せ表示、スクロール、編集 |
 | [KeyboardView.swift](KeyboardView.swift) | キー配置と入力操作 |
 | [CalculatorModelTests.swift](xRPNTests/CalculatorModelTests.swift) | キー操作、エンジン、表示順と編集の回帰テスト |
+| [CalculatorUITests.swift](xRPNUITests/CalculatorUITests.swift) | XCUITestで連続計算、全消去、ゼロ除算後の訂正、桁削除と減算を確認 |
 
 計算仕様を変更するときは、先にキー列と期待するスタック・入力欄をテストに追加します。エンジンでは `stack[0]` が X です。画面の行番号からスタックへの変換はモデルで行います。
 
