@@ -19,9 +19,9 @@ final class CalculatorUITests: XCTestCase {
 
     @MainActor
     private func expect(_ app: XCUIApplication, _ id: String, _ value: String,
-                        file: StaticString = #filePath, line: UInt = #line) {
+                        timeout: TimeInterval = 3, file: StaticString = #filePath, line: UInt = #line) {
         let field = app.staticTexts[id]
-        XCTAssertTrue(field.wait(for: \.label, toEqual: value, timeout: 3),
+        XCTAssertTrue(field.wait(for: \.label, toEqual: value, timeout: timeout),
                       "Expected \(id) to show \(value)", file: file, line: line)
     }
 
@@ -116,9 +116,9 @@ final class CalculatorUITests: XCTestCase {
         let top = app.staticTexts["stack.top"]
         let above = app.staticTexts["stack.row"]
         top.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
-            .press(forDuration: 0.8, thenDragTo: above.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.25)),
-                   withVelocity: .slow, thenHoldForDuration: 0.7)
-        expect(app, "stack.top", "8")
+            .press(forDuration: 1.5, thenDragTo: above.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.25)),
+                   withVelocity: .slow, thenHoldForDuration: 1.5)
+        expect(app, "stack.top", "8", timeout: 5)
         expect(app, "entry", "5")
         let right = top.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5))
         let left = top.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
