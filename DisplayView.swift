@@ -8,9 +8,9 @@
 import SwiftUI
 
 struct DisplayView: View {
-    let generator = UINotificationFeedbackGenerator()
+    let feedbackGenerator = UINotificationFeedbackGenerator()
     let formatter = NumberFormatter()
-    @EnvironmentObject private var rpnData: RPNData
+    @EnvironmentObject private var calculator: CalculatorModel
     @Environment(\.editMode) var editMode
     init () {
         formatter.numberStyle = .decimal
@@ -19,7 +19,7 @@ struct DisplayView: View {
     }
     var body: some View {
         List {
-            if rpnData.stackNumbers.count == 0 && rpnData.enterringString == "" {
+            if calculator.stack.count == 0 && calculator.entry == "" {
                 Text("0")
                     .font(.largeTitle)
                     .frame(maxWidth: .infinity, alignment: .trailing)
@@ -28,14 +28,14 @@ struct DisplayView: View {
 
                 
 
-            } else if rpnData.enterringString != "" {
-                Text(rpnData.enterringStringWithDelimiter()).font(.largeTitle)
+            } else if calculator.entry != "" {
+                Text(calculator.formattedEntry).font(.largeTitle)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .foregroundColor(Color.orange)
                     .rotationEffect(Angle(degrees: 180))
             }
-            ForEach(Array(rpnData.stackNumbers.enumerated()), id: \.offset) { index, number in
-                self.buildView(stackNumbers: rpnData.stackNumbers, index: index)
+            ForEach(Array(calculator.stack.enumerated()), id: \.offset) { _, number in
+                self.stackRow(number)
             }
             .onMove(perform: move)
             .onDelete(perform: delete)
@@ -55,32 +55,32 @@ struct DisplayView: View {
     func toggleEditMode(){
         if editMode?.wrappedValue.isEditing == true {
             editMode?.wrappedValue = .inactive
-            self.generator.notificationOccurred(.success)
+            self.feedbackGenerator.notificationOccurred(.success)
             print("inactive")
         } else {
-            if rpnData.stackNumbers.count < 1 {
-                self.generator.notificationOccurred(.warning)
-            } else if rpnData.stackNumbers.count == 1 && rpnData.enterringString == "" {
-                self.generator.notificationOccurred(.warning)
+            if calculator.stack.count < 1 {
+                self.feedbackGenerator.notificationOccurred(.warning)
+            } else if calculator.stack.count == 1 && calculator.entry == "" {
+                self.feedbackGenerator.notificationOccurred(.warning)
             } else {
-                guard rpnData.commitEntry() else { return }
+                guard calculator.commitEntry() else { return }
                 editMode?.wrappedValue = .active
                 print("active")
-                self.generator.notificationOccurred(.success)
+                self.feedbackGenerator.notificationOccurred(.success)
             }
         }
     }
     func move(from source: IndexSet, to destination: Int) {
-        rpnData.move(source, to: destination)
+        calculator.move(source, to: destination)
     }
     func delete(from source: IndexSet) {
-        rpnData.remove(source)
+        calculator.remove(source)
     }
-    func buildView(stackNumbers: [Decimal], index: Int) -> AnyView {
+    func stackRow(_ number: Decimal) -> AnyView {
         let color:Color
         let numberString:String
         color = Color("DisplayLetter")
-        numberString = decimalDisplayString(number: stackNumbers[index])
+        numberString = formattedNumber(number)
 
         return AnyView(Text(numberString)
                         .font(.largeTitle)
@@ -88,12 +88,12 @@ struct DisplayView: View {
                         .foregroundColor(color)
         )
     }
-    func decimalDisplayString(number: Decimal) -> String {
+    func formattedNumber(_ number: Decimal) -> String {
         return formatter.string(from: number as NSDecimalNumber)!
     }
 }
 
-struct DisplayView_Previews: PreviewProvider {
+struct DisplayViewPreviews: PreviewProvider {
     static var previews: some View {
         ContentView()
     }

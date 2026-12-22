@@ -8,143 +8,143 @@
 import SwiftUI
 
 struct KeyboardView: View {
-    @EnvironmentObject private var rpnData: RPNData
+    @EnvironmentObject private var calculator: CalculatorModel
     @Environment(\.editMode) var editMode
 
     var body: some View {
         VStack {
             HStack {
                 VStack {
-                    MySymbol(systemName: "questionmark", height: 27, color: Color.gray, cornerRadius: 5, handler: {
+                    SymbolKey(systemName: "questionmark", height: 27, color: Color.gray, cornerRadius: 5, action: {
                         
                     })
                     .padding(.bottom, 3)
-                    MySymbol(systemName: "airplane", height: 27, color: Color.gray,
-                             cornerRadius: 5, handler: {
+                    SymbolKey(systemName: "airplane", height: 27, color: Color.gray,
+                             cornerRadius: 5, action: {
                         
                     })
                         .padding(.bottom, 3)
-                    MySymbol(systemName: "building.2", height: 27, color: Color.gray,
-                             cornerRadius: 5, handler: {
-                        rpnData.tsubo()
+                    SymbolKey(systemName: "building.2", height: 27, color: Color.gray,
+                             cornerRadius: 5, action: {
+                        calculator.insertTsuboFactor()
                     })
                     .padding(.bottom, 3)
-                    MySymbol(systemName: "yensign.square", height: 27, color: Color.gray,
-                             cornerRadius: 5, handler: {
-                        rpnData.tax()
+                    SymbolKey(systemName: "yensign.square", height: 27, color: Color.gray,
+                             cornerRadius: 5, action: {
+                        calculator.insertTaxFactor()
                     })
                         .padding(.bottom, 3)
-                    MySymbol(systemName: "arrow.turn.right.up", height: 140, color: Color.green, handler: {
-                        rpnData.enter()
+                    SymbolKey(systemName: "arrow.turn.right.up", height: 140, color: Color.green, action: {
+                        calculator.enter()
                     })
                         .padding(.bottom, 3)
                 }
                 VStack {
                     HStack {
-                        MyButton(title: "7", handler: {
-                            rpnData.number("7")})
+                        TextKey(title: "7", action: {
+                            calculator.inputDigits("7")})
                             .padding(.bottom, 3)
-                        MyButton(title: "8", handler: {
-                            rpnData.number("8")})
+                        TextKey(title: "8", action: {
+                            calculator.inputDigits("8")})
                             .padding(.bottom, 3)
-                        MyButton(title: "9", handler: {
-                            rpnData.number("9")})
-                            .padding(.bottom, 3)
-                    }
-                    HStack {
-                        MyButton(title: "4", handler: {
-                            rpnData.number("4")})
-                            .padding(.bottom, 3)
-                        MyButton(title: "5", handler: {
-                            rpnData.number("5")})
-                            .padding(.bottom, 3)
-                        MyButton(title: "6", handler: {
-                            rpnData.number("6")})
+                        TextKey(title: "9", action: {
+                            calculator.inputDigits("9")})
                             .padding(.bottom, 3)
                     }
                     HStack {
-                        MyButton(title: "1", handler: {
-                            rpnData.number("1")})
+                        TextKey(title: "4", action: {
+                            calculator.inputDigits("4")})
                             .padding(.bottom, 3)
-                        MyButton(title: "2", handler: {
-                            rpnData.number("2")})
+                        TextKey(title: "5", action: {
+                            calculator.inputDigits("5")})
                             .padding(.bottom, 3)
-                        MyButton(title: "3", handler: {
-                            rpnData.number("3")})
+                        TextKey(title: "6", action: {
+                            calculator.inputDigits("6")})
                             .padding(.bottom, 3)
                     }
                     HStack {
-                        MyButton(title: "0", handler: {
-                            rpnData.number("0")})
+                        TextKey(title: "1", action: {
+                            calculator.inputDigits("1")})
                             .padding(.bottom, 3)
-                        MyButton(title: "00", handler: {
-                            rpnData.number("00")})
+                        TextKey(title: "2", action: {
+                            calculator.inputDigits("2")})
                             .padding(.bottom, 3)
-                        MyButton(title: ".", handler: {
-                            rpnData.dot()
+                        TextKey(title: "3", action: {
+                            calculator.inputDigits("3")})
+                            .padding(.bottom, 3)
+                    }
+                    HStack {
+                        TextKey(title: "0", action: {
+                            calculator.inputDigits("0")})
+                            .padding(.bottom, 3)
+                        TextKey(title: "00", action: {
+                            calculator.inputDigits("00")})
+                            .padding(.bottom, 3)
+                        TextKey(title: ".", action: {
+                            calculator.inputDecimalPoint()
                         })
                             .padding(.bottom, 3)
 
                     }
                 }
                 VStack {
-                    MyButton(title: "÷", color: Color.orange, handler: {
-                        rpnData.fourOperate("/")
+                    TextKey(title: "÷", color: Color.orange, action: {
+                        calculator.calculate("/")
                     })
                         .padding(.bottom, 3)
-                    MyButton(title: "×", color: Color.orange, handler: {
-                        rpnData.fourOperate("*")
+                    TextKey(title: "×", color: Color.orange, action: {
+                        calculator.calculate("*")
                     })
                         .padding(.bottom, 3)
-                    MyButton(title: "-", color: Color.orange, handler: {
-                        rpnData.fourOperate("-")
+                    TextKey(title: "-", color: Color.orange, action: {
+                        calculator.calculate("-")
                     })
                         .padding(.bottom, 3)
-                    MyButton(title: "+", color: Color.orange, handler: {
-                        rpnData.fourOperate("+")
+                    TextKey(title: "+", color: Color.orange, action: {
+                        calculator.calculate("+")
                     })
                         .padding(.bottom, 3)
                 }
             }
             HStack {
-                MySymbol(systemName: "arrow.left.and.right", color: Color.gray, handler: {
-                    rpnData.xy_trade()
+                SymbolKey(systemName: "arrow.left.and.right", color: Color.gray, action: {
+                    calculator.swapXY()
                 })
                     .padding(.bottom, 3)
-                MySymbol(systemName: "delete.left", color: Color.gray, handler: {
-                    rpnData.deleteLeft()
+                SymbolKey(systemName: "delete.left", color: Color.gray, action: {
+                    calculator.deleteLastCharacter()
 
                 })
                     .padding(.bottom, 3)
-                MySymbol(systemName: "arrowtriangle.down", color: Color.gray, handler: {
-                    rpnData.drop()
+                SymbolKey(systemName: "arrowtriangle.down", color: Color.gray, action: {
+                    calculator.drop()
                 })
                     .padding(.bottom, 3)
-                MySymbol(label: "AC", systemName: "clear", width: 140, color: Color.pink, handler: {
-                    rpnData.allClear()
+                SymbolKey(label: "AC", systemName: "clear", width: 140, color: Color.pink, action: {
+                    calculator.clearAll()
                 })
                     .padding(.bottom, 3)
             }
         }
     }
 }
-struct MyButton: View {
+struct TextKey: View {
     var title: String
     var width: CGFloat = 65
     var height: CGFloat = 65
     var color: Color = Color("DarkGray")
     var pressedColor: Color = .white
     var cornerRadius: CGFloat = 10
-    var handler: () -> Void
+    var action: () -> Void
         
     var body: some View {
         Button(title) {
-            self.handler()
+            self.action()
         }
-        .buttonStyle(CustomButtonStyle(height: height, width: width, color: color, pressedColor: pressedColor, cornerRadius: cornerRadius))
+        .buttonStyle(CalculatorKeyStyle(height: height, width: width, color: color, pressedColor: pressedColor, cornerRadius: cornerRadius))
     }
 }
-struct MySymbol: View {
+struct SymbolKey: View {
     var label: String?
     var systemName: String
     var width: CGFloat = 65
@@ -152,10 +152,10 @@ struct MySymbol: View {
     var color: Color = Color("DarkGray")
     var pressedColor: Color = .white
     var cornerRadius: CGFloat = 10
-    var handler: () -> Void
+    var action: () -> Void
         
     var body: some View {
-        Button(action: handler){
+        Button(action: action){
             if label != nil {
                 Label(label!, systemImage: systemName)
 //                Image(systemName: systemName)
@@ -165,10 +165,10 @@ struct MySymbol: View {
                 
             }
         }
-        .buttonStyle(CustomButtonStyle(height: height, width: width, color: color, pressedColor: pressedColor, cornerRadius: cornerRadius))
+        .buttonStyle(CalculatorKeyStyle(height: height, width: width, color: color, pressedColor: pressedColor, cornerRadius: cornerRadius))
     }
 }
-struct CustomButtonStyle: ButtonStyle {
+struct CalculatorKeyStyle: ButtonStyle {
     var height: CGFloat = 65
     var width: CGFloat = 65
     var color: Color = Color("DarkGray")
@@ -184,20 +184,20 @@ struct CustomButtonStyle: ButtonStyle {
     }
 }
 /// オリジナルEditButton
-struct MyEditButton: View {
+struct StackEditButton: View {
     @Environment(\.editMode) var editMode
-    @EnvironmentObject private var rpnData: RPNData
+    @EnvironmentObject private var calculator: CalculatorModel
 
     var body: some View {
         Button(action: {
-            guard rpnData.commitEntry() else { return }
+            guard calculator.commitEntry() else { return }
             if editMode?.wrappedValue.isEditing == true {
                 editMode?.wrappedValue = .inactive
             } else {
                 editMode?.wrappedValue = .active
             }
-            if rpnData.stackNumbers.count == 0 {
-                generator.notificationOccurred(.warning)
+            if calculator.stack.count == 0 {
+                feedbackGenerator.notificationOccurred(.warning)
             }
         }) {
             if editMode?.wrappedValue.isEditing == true {
@@ -209,7 +209,7 @@ struct MyEditButton: View {
     }
 }
 
-struct KeyboardView_Previews: PreviewProvider {
+struct KeyboardViewPreviews: PreviewProvider {
     static var previews: some View {
         ContentView()
     }

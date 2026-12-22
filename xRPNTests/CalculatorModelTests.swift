@@ -2,33 +2,33 @@ import XCTest
 @testable import MyRPN
 
 @MainActor
-final class RPNDataTests: XCTestCase {
+final class CalculatorModelTests: XCTestCase {
     // 先頭がX。入力欄と確定済みスタックは別々に検証する。
     private func check(_ keys: String, _ stack: [Decimal], input: String = "",
                        file: StaticString = #filePath, line: UInt = #line) {
-        let data = RPNData()
+        let calculator = CalculatorModel()
         for key in keys.split(separator: " ") {
             switch key {
-            case "ENTER": data.enter()
-            case "+", "-", "*", "/": data.fourOperate(String(key))
-            case "XY": data.xy_trade()
-            case "DROP": data.drop()
-            case "AC": data.allClear()
-            case "DEL": data.deleteLeft()
-            case "坪": data.tsubo()
-            case "税": data.tax()
-            case ".": data.dot()
-            case "00": data.number("00")
+            case "ENTER": calculator.enter()
+            case "+", "-", "*", "/": calculator.calculate(String(key))
+            case "XY": calculator.swapXY()
+            case "DROP": calculator.drop()
+            case "AC": calculator.clearAll()
+            case "DEL": calculator.deleteLastCharacter()
+            case "坪": calculator.insertTsuboFactor()
+            case "税": calculator.insertTaxFactor()
+            case ".": calculator.inputDecimalPoint()
+            case "00": calculator.inputDigits("00")
             default:
                 guard key.count == 1, key.first?.isNumber == true else {
                     XCTFail("Unknown key: \(key)", file: file, line: line)
                     return
                 }
-                data.number(String(key))
+                calculator.inputDigits(String(key))
             }
         }
-        XCTAssertEqual(data.stackNumbers, stack, keys, file: file, line: line)
-        XCTAssertEqual(data.enterringString, input, keys, file: file, line: line)
+        XCTAssertEqual(calculator.stack, stack, keys, file: file, line: line)
+        XCTAssertEqual(calculator.entry, input, keys, file: file, line: line)
     }
 
     func testEnterKeepsEntryUntilNextDigit() {
@@ -108,18 +108,18 @@ final class RPNDataTests: XCTestCase {
     }
 
     func testEntryFormattingPreservesPrecision() {
-        let data = RPNData()
-        for digit in "1234567" { data.number(String(digit)) }
-        XCTAssertEqual(data.enterringStringWithDelimiter(), "1,234,567")
-        data.dot()
-        XCTAssertEqual(data.enterringStringWithDelimiter(), "1,234,567.")
-        data.number("00")
-        XCTAssertEqual(data.enterringStringWithDelimiter(), "1,234,567.00")
+        let calculator = CalculatorModel()
+        for digit in "1234567" { calculator.inputDigits(String(digit)) }
+        XCTAssertEqual(calculator.formattedEntry, "1,234,567")
+        calculator.inputDecimalPoint()
+        XCTAssertEqual(calculator.formattedEntry, "1,234,567.")
+        calculator.inputDigits("00")
+        XCTAssertEqual(calculator.formattedEntry, "1,234,567.00")
     }
 }
 
 // MARK: - 入力と表示の境界
-extension RPNDataTests {
+extension CalculatorModelTests {
     func testGroupingBoundaries() {
         for (digits, expected) in [
             ("0", "0"), ("999", "999"), ("1000", "1,000"),
@@ -127,12 +127,12 @@ extension RPNDataTests {
             ("1000.00000001", "1,000.00000001"),
             ("9223372036854775807", "9,223,372,036,854,775,807")
         ] {
-            let data = RPNData()
+            let calculator = CalculatorModel()
             for digit in digits {
-                if digit == "." { data.dot() } else { data.number(String(digit)) }
+                if digit == "." { calculator.inputDecimalPoint() } else { calculator.inputDigits(String(digit)) }
             }
-            XCTAssertEqual(data.enterringStringWithDelimiter(), expected, digits)
-            XCTAssertEqual(data.enterringString, digits)
+            XCTAssertEqual(calculator.formattedEntry, expected, digits)
+            XCTAssertEqual(calculator.entry, digits)
         }
     }
 
@@ -174,49 +174,49 @@ extension RPNDataTests {
     }
 
     func testLargeIntegerDisplayAndEntry() {
-        let data = RPNData()
-        for digit in "9223372036854775808" { data.number(String(digit)) }
-        data.dot()
-        data.number("00")
-        XCTAssertEqual(data.enterringStringWithDelimiter(), "9,223,372,036,854,775,808.00")
-        data.enter()
-        XCTAssertEqual(data.stackNumbers, [Decimal(Int.max) + 1])
+        let calculator = CalculatorModel()
+        for digit in "9223372036854775808" { calculator.inputDigits(String(digit)) }
+        calculator.inputDecimalPoint()
+        calculator.inputDigits("00")
+        XCTAssertEqual(calculator.formattedEntry, "9,223,372,036,854,775,808.00")
+        calculator.enter()
+        XCTAssertEqual(calculator.stack, [Decimal(Int.max) + 1])
     }
 
     func testUnrepresentableInputIsPreserved() {
         for size in [40, 200] {
             let digits = String(repeating: "9", count: size)
-            let data = RPNData(stack: [7])
-            for digit in digits { data.number(String(digit)) }
-            XCTAssertEqual(data.enterringStringWithDelimiter().filter { $0 != "," }, digits)
-            data.enter()
-            data.xy_trade()
-            data.tax()
-            data.fourOperate("+")
-            XCTAssertFalse(data.commitEntry())
-            XCTAssertEqual(data.stackNumbers, [7])
-            XCTAssertEqual(data.enterringString, digits)
-            XCTAssertFalse(data.newEnterring)
+            let calculator = CalculatorModel(stack: [7])
+            for digit in digits { calculator.inputDigits(String(digit)) }
+            XCTAssertEqual(calculator.formattedEntry.filter { $0 != "," }, digits)
+            calculator.enter()
+            calculator.swapXY()
+            calculator.insertTaxFactor()
+            calculator.calculate("+")
+            XCTAssertFalse(calculator.commitEntry())
+            XCTAssertEqual(calculator.stack, [7])
+            XCTAssertEqual(calculator.entry, digits)
+            XCTAssertFalse(calculator.shouldReplaceEntry)
         }
     }
 }
 
 // MARK: - 異常操作と復帰
-extension RPNDataTests {
+extension CalculatorModelTests {
     func testOperandAvailabilityAtStackBoundary() {
-        let data = RPNData()
-        XCTAssertFalse(data.fourOperatable())
-        data.number("3")
-        XCTAssertFalse(data.fourOperatable())
-        data.enter()
-        XCTAssertTrue(data.fourOperatable())
-        data.drop()
-        XCTAssertFalse(data.fourOperatable())
-        data.enter()
-        XCTAssertTrue(data.fourOperatable())
-        data.fourOperate("-")
-        XCTAssertFalse(data.fourOperatable())
-        XCTAssertEqual(data.stackNumbers, [0])
+        let calculator = CalculatorModel()
+        XCTAssertFalse(calculator.canCalculate)
+        calculator.inputDigits("3")
+        XCTAssertFalse(calculator.canCalculate)
+        calculator.enter()
+        XCTAssertTrue(calculator.canCalculate)
+        calculator.drop()
+        XCTAssertFalse(calculator.canCalculate)
+        calculator.enter()
+        XCTAssertTrue(calculator.canCalculate)
+        calculator.calculate("-")
+        XCTAssertFalse(calculator.canCalculate)
+        XCTAssertEqual(calculator.stack, [0])
     }
 
     func testRepeatedInvalidOperatorsDoNotConsumeInput() {
@@ -257,31 +257,31 @@ extension RPNDataTests {
 
     func testOverflowAndUnderflowPreserveOperands() {
         for value in [Decimal.greatestFiniteMagnitude, Decimal.leastNonzeroMagnitude] {
-            let data = RPNData(stack: [10, value, 7])
-            data.fourOperate(value > 1 ? "*" : "/")
-            XCTAssertEqual(data.stackNumbers, [10, value, 7])
+            let calculator = CalculatorModel(stack: [10, value, 7])
+            calculator.calculate(value > 1 ? "*" : "/")
+            XCTAssertEqual(calculator.stack, [10, value, 7])
         }
     }
 
     func testInvalidOperatorPreservesStack() {
-        let data = RPNData(stack: [2, 3])
-        data.fourOperate("?")
-        XCTAssertEqual(data.stackNumbers, [2, 3])
+        let calculator = CalculatorModel(stack: [2, 3])
+        calculator.calculate("?")
+        XCTAssertEqual(calculator.stack, [2, 3])
     }
 
     func testClearResetsEnterMode() {
-        let data = RPNData()
-        data.number("5")
-        data.enter()
-        data.allClear()
-        XCTAssertFalse(data.newEnterring)
-        data.enter()
-        XCTAssertFalse(data.newEnterring)
+        let calculator = CalculatorModel()
+        calculator.inputDigits("5")
+        calculator.enter()
+        calculator.clearAll()
+        XCTAssertFalse(calculator.shouldReplaceEntry)
+        calculator.enter()
+        XCTAssertFalse(calculator.shouldReplaceEntry)
     }
 }
 
 // MARK: - 複数段の計算
-extension RPNDataTests {
+extension CalculatorModelTests {
     func testNestedExpressionsAndOperandOrder() {
         check("2 ENTER 3 + 4 ENTER 5 + *", [45])
         check("1 0 ENTER 2 - 3 ENTER 1 + /", [2])
@@ -313,16 +313,16 @@ extension RPNDataTests {
     }
 
     func testDeepStackMaintainsLIFOOrder() {
-        let data = RPNData()
+        let calculator = CalculatorModel()
         for n in 1...100 {
-            for digit in String(n) { data.number(String(digit)) }
-            data.enter()
+            for digit in String(n) { calculator.inputDigits(String(digit)) }
+            calculator.enter()
         }
-        data.drop() // ENTER直後に残る入力欄だけを消す
-        XCTAssertEqual(data.stackNumbers, (1...100).reversed().map { Decimal($0) })
-        for _ in 1..<100 { data.fourOperate("+") }
-        XCTAssertEqual(data.stackNumbers, [5050])
-        XCTAssertTrue(data.enterringString.isEmpty)
+        calculator.drop() // ENTER直後に残る入力欄だけを消す
+        XCTAssertEqual(calculator.stack, (1...100).reversed().map { Decimal($0) })
+        for _ in 1..<100 { calculator.calculate("+") }
+        XCTAssertEqual(calculator.stack, [5050])
+        XCTAssertTrue(calculator.entry.isEmpty)
     }
 }
 
@@ -330,13 +330,13 @@ extension RPNDataTests {
 final class RPNEngineTests: XCTestCase {
     func testEnterAndReuseResult() throws {
         var engine = RPNEngine()
-        try engine.apply(.digits("5"))
+        try engine.apply(.inputDigits("5"))
         try engine.apply(.enter)
-        XCTAssertTrue(engine.replaceOnDigit)
+        XCTAssertTrue(engine.shouldReplaceEntry)
         try engine.apply(.calculate(.multiply))
         XCTAssertEqual(engine.stack, [25])
         XCTAssertEqual(engine.entry, "")
-        XCTAssertFalse(engine.replaceOnDigit)
+        XCTAssertFalse(engine.shouldReplaceEntry)
         try engine.apply(.enter)
         try engine.apply(.calculate(.subtract))
         XCTAssertEqual(engine.stack, [0])
@@ -344,20 +344,20 @@ final class RPNEngineTests: XCTestCase {
 
     func testDivisionFailureDoesNotChangeState() throws {
         var engine = RPNEngine(stack: [8])
-        try engine.apply(.digits("0"))
+        try engine.apply(.inputDigits("0"))
         let original = engine
         XCTAssertThrowsError(try engine.apply(.calculate(.divide))) {
             XCTAssertEqual($0 as? RPNEngine.Failure, .divisionByZero)
         }
         XCTAssertEqual(engine, original)
-        try engine.apply(.digits("2"))
+        try engine.apply(.inputDigits("2"))
         try engine.apply(.calculate(.divide))
         XCTAssertEqual(engine.stack, [4])
     }
 
     func testMoveAndRemoveUsingOriginalOffsets() throws {
         var engine = RPNEngine(stack: [1, 2, 3, 4, 5])
-        try engine.apply(.digits("9"))
+        try engine.apply(.inputDigits("9"))
         try engine.apply(.move(IndexSet([0, 2]), to: 5))
         XCTAssertEqual(engine.stack, [2, 4, 5, 1, 3])
         try engine.apply(.move(IndexSet(integer: 4), to: 0))
@@ -372,7 +372,7 @@ final class RPNEngineTests: XCTestCase {
         let original = engine
         let actions: [RPNEngine.Action] = [
             .remove(IndexSet([0, 1])), .move(IndexSet(integer: 0), to: 2),
-            .move(IndexSet(integer: 1), to: 0), .digits("1x"), .swap, .calculate(.add)
+            .move(IndexSet(integer: 1), to: 0), .inputDigits("1x"), .swapXY, .calculate(.add)
         ]
         for action in actions {
             XCTAssertThrowsError(try engine.apply(action))
@@ -382,9 +382,9 @@ final class RPNEngineTests: XCTestCase {
 
     func testCommitAndReuseEntry() throws {
         var engine = RPNEngine()
-        try engine.apply(.tax)
-        try engine.apply(.commit)
-        try engine.apply(.commit)
+        try engine.apply(.insertTaxFactor)
+        try engine.apply(.commitEntry)
+        try engine.apply(.commitEntry)
         XCTAssertEqual(engine.stack, [Decimal(11) / 10])
         XCTAssertEqual(engine.entry, "")
     }

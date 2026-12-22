@@ -6,13 +6,13 @@
 //
 
 import SwiftUI
-let generator = UINotificationFeedbackGenerator()
+let feedbackGenerator = UINotificationFeedbackGenerator()
 
 
 struct ContentView: View {
 //    @Environment(\.editMode) var editMode
 
-    @ObservedObject var rpnData = RPNData()
+    @ObservedObject var calculator = CalculatorModel()
 
 
 
@@ -21,20 +21,19 @@ struct ContentView: View {
         VStack {
             HStack {
                 Spacer()
-//                Text("\(rpnData.enterringString):\(rpnData.stackNumbers.debugDescription):\(rpnData.newEnterring.description)")
-                MyEditButton().environmentObject(rpnData)
+                StackEditButton().environmentObject(calculator)
                     .padding()
             }
             Spacer()
-            DisplayView().environmentObject(rpnData)
+            DisplayView().environmentObject(calculator)
             //常にeditMode
             //.environment(\.editMode, .constant(EditMode.active))
-            KeyboardView().environmentObject(rpnData)
+            KeyboardView().environmentObject(calculator)
         }
     }
 }
 
-struct ContentView_Previews: PreviewProvider {
+struct ContentViewPreviews: PreviewProvider {
     static var previews: some View {
         Group {
             ContentView()

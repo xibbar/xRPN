@@ -7,8 +7,8 @@ struct RPNEngine: Equatable {
     }
 
     enum Action {
-        case digits(String), dot, enter, deleteLeft, drop, clear
-        case calculate(Operation), swap, commit, tax, tsubo
+        case inputDigits(String), inputDecimalPoint, enter, deleteLastCharacter, drop, clearAll
+        case calculate(Operation), swapXY, commitEntry, insertTaxFactor, insertTsuboFactor
         case move(IndexSet, to: Int), remove(IndexSet)
     }
 
@@ -19,7 +19,7 @@ struct RPNEngine: Equatable {
 
     private(set) var entry = ""
     private(set) var stack: [Decimal]
-    private(set) var replaceOnDigit = false
+    private(set) var shouldReplaceEntry = false
 
     init(stack: [Decimal] = []) {
         self.stack = stack
@@ -30,12 +30,12 @@ struct RPNEngine: Equatable {
     // すべての検証を変更前に済ませ、失敗した場合は状態を維持する。
     mutating func apply(_ action: Action) throws {
         switch action {
-        case .digits(let digits):
+        case .inputDigits(let digits):
             guard digits == "00" || (digits.utf8.count == 1 && digits.utf8.allSatisfy({ (48...57).contains($0) })) else {
                 throw Failure.invalidKey
             }
-            if replaceOnDigit {
-                replaceOnDigit = false
+            if shouldReplaceEntry {
+                shouldReplaceEntry = false
                 entry = digits
             } else if entry == "0" {
                 guard digits != "0", digits != "00" else { throw Failure.invalidKey }
@@ -43,9 +43,9 @@ struct RPNEngine: Equatable {
             } else {
                 entry += digits
             }
-        case .dot:
-            if replaceOnDigit || entry.isEmpty {
-                replaceOnDigit = false
+        case .inputDecimalPoint:
+            if shouldReplaceEntry || entry.isEmpty {
+                shouldReplaceEntry = false
                 entry = "0."
             } else {
                 guard !entry.contains(".") else { throw Failure.invalidKey }
@@ -56,32 +56,32 @@ struct RPNEngine: Equatable {
                 guard let first = stack.first else { throw Failure.insufficientOperands }
                 stack.insert(first, at: 0)
             } else {
-                guard let value = entryNumber else { throw Failure.invalidNumber }
+                guard let value = entryValue else { throw Failure.invalidNumber }
                 stack.insert(value, at: 0)
-                replaceOnDigit = true
+                shouldReplaceEntry = true
             }
-        case .deleteLeft:
+        case .deleteLastCharacter:
             guard !entry.isEmpty else { throw Failure.invalidKey }
-            replaceOnDigit = false
+            shouldReplaceEntry = false
             entry.removeLast()
         case .drop:
             if !entry.isEmpty { clearEntry() }
             else if !stack.isEmpty { stack.removeFirst() }
             else { throw Failure.insufficientOperands }
-        case .clear:
+        case .clearAll:
             guard !stack.isEmpty || !entry.isEmpty else { throw Failure.invalidKey }
             self = RPNEngine()
-        case .commit:
+        case .commitEntry:
             try commitEntry()
-        case .swap:
+        case .swapXY:
             guard canCalculate else { throw Failure.insufficientOperands }
             try commitEntry()
             stack.swapAt(0, 1)
         case .calculate(let operation):
             try calculate(operation)
-        case .tax:
+        case .insertTaxFactor:
             try setConstant("1.1")
-        case .tsubo:
+        case .insertTsuboFactor:
             try setConstant("3.305")
         case .remove(let indices):
             try validate(indices)
@@ -103,24 +103,24 @@ struct RPNEngine: Equatable {
 
     private mutating func clearEntry() {
         entry = ""
-        replaceOnDigit = false
+        shouldReplaceEntry = false
     }
 
     private mutating func commitEntry() throws {
         guard !entry.isEmpty else { return }
-        guard let value = entryNumber else { throw Failure.invalidNumber }
+        guard let value = entryValue else { throw Failure.invalidNumber }
         stack.insert(value, at: 0)
         clearEntry()
     }
 
     private mutating func setConstant(_ value: String) throws {
-        if !replaceOnDigit { try commitEntry() }
-        replaceOnDigit = false
+        if !shouldReplaceEntry { try commitEntry() }
+        shouldReplaceEntry = false
         entry = value
     }
 
     // Decimal(string:) が長い入力を黙って丸めた場合も確定しない。
-    private var entryNumber: Decimal? {
+    private var entryValue: Decimal? {
         guard let value = Decimal(string: entry, locale: Locale(identifier: "en_US_POSIX")),
               !value.isNaN else { return nil }
         let parts = entry.split(separator: ".", omittingEmptySubsequences: false)
@@ -137,24 +137,24 @@ struct RPNEngine: Equatable {
 
     private mutating func calculate(_ operation: Operation) throws {
         guard canCalculate else { throw Failure.insufficientOperands }
-        let fromStack = entry.isEmpty
-        guard var rhs = fromStack ? stack.first : entryNumber else { throw Failure.invalidNumber }
-        var lhs = stack[fromStack ? 1 : 0]
+        let usesStackOnly = entry.isEmpty
+        guard var rightOperand = usesStackOnly ? stack.first : entryValue else { throw Failure.invalidNumber }
+        var leftOperand = stack[usesStackOnly ? 1 : 0]
         var result = Decimal.zero
         let status: Decimal.CalculationError
         switch operation {
-        case .add: status = NSDecimalAdd(&result, &lhs, &rhs, .plain)
-        case .subtract: status = NSDecimalSubtract(&result, &lhs, &rhs, .plain)
-        case .multiply: status = NSDecimalMultiply(&result, &lhs, &rhs, .plain)
+        case .add: status = NSDecimalAdd(&result, &leftOperand, &rightOperand, .plain)
+        case .subtract: status = NSDecimalSubtract(&result, &leftOperand, &rightOperand, .plain)
+        case .multiply: status = NSDecimalMultiply(&result, &leftOperand, &rightOperand, .plain)
         case .divide:
-            guard rhs != 0 else { throw Failure.divisionByZero }
-            status = NSDecimalDivide(&result, &lhs, &rhs, .plain)
+            guard rightOperand != 0 else { throw Failure.divisionByZero }
+            status = NSDecimalDivide(&result, &leftOperand, &rightOperand, .plain)
         }
         // 1÷3 のような通常の丸めは許容し、失敗時はスタックを消費しない。
         guard (status == .noError || status == .lossOfPrecision), !result.isNaN else {
             throw Failure.outOfRange
         }
-        stack.replaceSubrange(0..<(fromStack ? 2 : 1), with: [result])
+        stack.replaceSubrange(0..<(usesStackOnly ? 2 : 1), with: [result])
         clearEntry()
     }
 }
