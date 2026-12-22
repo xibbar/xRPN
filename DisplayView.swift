@@ -8,93 +8,99 @@
 import SwiftUI
 
 struct DisplayView: View {
-    let feedbackGenerator = UINotificationFeedbackGenerator()
-    let formatter = NumberFormatter()
     @EnvironmentObject private var calculator: CalculatorModel
-    @Environment(\.editMode) var editMode
-    init () {
-        formatter.numberStyle = .decimal
-        formatter.locale = Locale(identifier: "ja_JP")
-        formatter.maximumFractionDigits = 7
+    @Environment(\.editMode) private var editMode
+    @ScaledMetric(relativeTo: .largeTitle) private var rowHeight: CGFloat = 58
+    private let feedback = UINotificationFeedbackGenerator()
+
+    private enum Bottom: Equatable {
+        case input(String)
+        case result(CalculatorModel.StackRow)
     }
+
     var body: some View {
-        List {
-            if calculator.stack.count == 0 && calculator.entry == "" {
-                Text("0")
-                    .font(.largeTitle)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .foregroundStyle(.blue)
-                    .rotationEffect(Angle(degrees: 180))
+        let rows = calculator.displayRows
+        let showsInput = rows.isEmpty || !calculator.entry.isEmpty
+        let bottom: Bottom = showsInput ? .input(calculator.entry)
+            : rows.last.map(Bottom.result) ?? .input("")
+        let height = CGFloat(rows.count + (showsInput ? 1 : 0)) * rowHeight
 
-                
+        GeometryReader { geometry in
+            ScrollViewReader { proxy in
+                List {
+                    ForEach(rows) { row in
+                        line(calculator.formattedNumber(row.value), color: Color("DisplayLetter"))
+                    }
+                    .onMove(perform: calculator.moveRows)
+                    .onDelete(perform: calculator.deleteRows)
 
-            } else if calculator.entry != "" {
-                Text(calculator.formattedEntry).font(.largeTitle)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .foregroundStyle(Color.orange)
-                    .rotationEffect(Angle(degrees: 180))
+                    if showsInput {
+                        line(calculator.entry.isEmpty ? "0" : calculator.formattedEntry,
+                             color: calculator.entry.isEmpty ? .blue : .orange)
+                            .id("input")
+                    }
+                }
+                .listStyle(.plain)
+                .environment(\.defaultMinListRowHeight, rowHeight)
+                .frame(height: min(height, geometry.size.height))
+                .frame(maxHeight: .infinity, alignment: .bottom)
+                .contentShape(Rectangle())
+                .onTapGesture(count: 2, perform: toggleEditMode)
+                .task(id: bottom) {
+                    guard editMode?.wrappedValue.isEditing != true else { return }
+                    switch bottom {
+                    case .input: proxy.scrollTo("input", anchor: .bottom)
+                    case .result(let row): proxy.scrollTo(row.id, anchor: .bottom)
+                    }
+                }
             }
-            ForEach(Array(calculator.stack.enumerated()), id: \.offset) { _, number in
-                self.stackRow(number)
-            }
-            .onMove(perform: move)
-            .onDelete(perform: delete)
-            .rotationEffect(Angle(degrees: 180))
-//            .onLongPressGesture{
-//                print("Long Tapped.")
-//                toggleEditMode()
-//            }
         }
-        .onTapGesture(count: 2){
-            print("Long Tapped.")
-            toggleEditMode()
-        }
-        .rotationEffect(Angle(degrees: 180))
-
     }
-    func toggleEditMode(){
-        if editMode?.wrappedValue.isEditing == true {
-            editMode?.wrappedValue = .inactive
-            self.feedbackGenerator.notificationOccurred(.success)
-            print("inactive")
+
+    private func line(_ text: String, color: Color) -> some View {
+        Text(text)
+            .font(.largeTitle)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .foregroundStyle(color)
+            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+    }
+
+    private func toggleEditMode() {
+        guard let editMode else { return }
+        if editMode.wrappedValue.isEditing {
+            editMode.wrappedValue = .inactive
         } else {
-            if calculator.stack.count < 1 {
-                self.feedbackGenerator.notificationOccurred(.warning)
-            } else if calculator.stack.count == 1 && calculator.entry == "" {
-                self.feedbackGenerator.notificationOccurred(.warning)
-            } else {
-                guard calculator.commitEntry() else { return }
-                editMode?.wrappedValue = .active
-                print("active")
-                self.feedbackGenerator.notificationOccurred(.success)
+            guard calculator.canCalculate else {
+                feedback.notificationOccurred(.warning)
+                return
             }
+            guard calculator.commitEntry() else { return }
+            editMode.wrappedValue = .active
         }
+        feedback.notificationOccurred(.success)
     }
-    func move(from source: IndexSet, to destination: Int) {
-        calculator.move(source, to: destination)
-    }
-    func delete(from source: IndexSet) {
-        calculator.remove(source)
-    }
-    func stackRow(_ number: Decimal) -> AnyView {
-        let color:Color
-        let numberString:String
-        color = Color("DisplayLetter")
-        numberString = formattedNumber(number)
+}
 
-        return AnyView(Text(numberString)
-                        .font(.largeTitle)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .foregroundStyle(color)
-        )
-    }
-    func formattedNumber(_ number: Decimal) -> String {
-        return formatter.string(from: number as NSDecimalNumber)!
+struct StackEditButton: View {
+    @Environment(\.editMode) private var editMode
+    @EnvironmentObject private var calculator: CalculatorModel
+    private let feedback = UINotificationFeedbackGenerator()
+
+    var body: some View {
+        let editing = editMode?.wrappedValue.isEditing == true
+        Button {
+            guard calculator.commitEntry() else { return }
+            editMode?.wrappedValue = editing ? .inactive : .active
+            if calculator.stack.isEmpty { feedback.notificationOccurred(.warning) }
+        } label: {
+            Image(systemName: editing ? "checkmark" : "pencil")
+        }
+        .accessibilityLabel(editing ? "編集を終了" : "スタックを編集")
     }
 }
 
 struct DisplayViewPreviews: PreviewProvider {
-    static var previews: some View {
-        ContentView()
-    }
+    static var previews: some View { ContentView() }
 }

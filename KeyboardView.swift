@@ -9,7 +9,6 @@ import SwiftUI
 
 struct KeyboardView: View {
     @EnvironmentObject private var calculator: CalculatorModel
-    @Environment(\.editMode) var editMode
 
     var body: some View {
         VStack {
@@ -183,33 +182,6 @@ struct CalculatorKeyStyle: ButtonStyle {
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .circular))
     }
 }
-/// オリジナルEditButton
-struct StackEditButton: View {
-    private let feedbackGenerator = UINotificationFeedbackGenerator()
-    @Environment(\.editMode) var editMode
-    @EnvironmentObject private var calculator: CalculatorModel
-
-    var body: some View {
-        Button(action: {
-            guard calculator.commitEntry() else { return }
-            if editMode?.wrappedValue.isEditing == true {
-                editMode?.wrappedValue = .inactive
-            } else {
-                editMode?.wrappedValue = .active
-            }
-            if calculator.stack.count == 0 {
-                feedbackGenerator.notificationOccurred(.warning)
-            }
-        }) {
-            if editMode?.wrappedValue.isEditing == true {
-                Image(systemName: "checkmark")
-            } else {
-                Image(systemName: "pencil")
-            }
-        }
-    }
-}
-
 struct KeyboardViewPreviews: PreviewProvider {
     static var previews: some View {
         ContentView()

@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import MyRPN
 
@@ -387,5 +388,73 @@ final class RPNEngineTests: XCTestCase {
         try engine.apply(.commitEntry)
         XCTAssertEqual(engine.stack, [Decimal(11) / 10])
         XCTAssertEqual(engine.entry, "")
+    }
+}
+
+@MainActor
+final class StackDisplayTests: XCTestCase {
+    func testNewestAtBottomAndEntrySeparate() {
+        let model = CalculatorModel(stack: [3, 2, 1])
+        model.inputDigits("4")
+        XCTAssertEqual(model.displayRows.map(\.value), [1, 2, 3])
+        XCTAssertEqual(model.formattedEntry, "4")
+        model.calculate("-")
+        XCTAssertEqual(model.displayRows.map(\.value), [1, 2, -1])
+    }
+
+    func testDuplicateRowsKeepIdentityAfterMoveAndDelete() {
+        let model = CalculatorModel(stack: [4, 7, 7])
+        let rows = model.displayRows
+        XCTAssertNotEqual(rows[0].id, rows[1].id)
+        model.moveRows(from: [0], to: 3)
+        XCTAssertEqual(model.displayRows, [rows[1], rows[2], rows[0]])
+        model.deleteRows(at: [0])
+        XCTAssertEqual(model.displayRows, [rows[2], rows[0]])
+        model.calculate("-")
+        XCTAssertEqual(model.stack, [-3])
+    }
+
+    func testAllMoveDestinationsMatchDisplayedOrder() {
+        for mask in 1..<32 {
+            let indices = IndexSet((0..<5).filter { mask & (1 << $0) != 0 })
+            for destination in 0...5 {
+                let model = CalculatorModel(stack: [5, 4, 3, 2, 1])
+                var expected = model.displayRows
+                expected.move(fromOffsets: indices, toOffset: destination)
+                model.moveRows(from: indices, to: destination)
+                XCTAssertEqual(model.displayRows, expected)
+                XCTAssertEqual(model.stack, expected.reversed().map(\.value))
+            }
+        }
+    }
+
+    func testMultipleDeletesAndStaleOffsets() {
+        let model = CalculatorModel(stack: [5, 4, 3, 2, 1])
+        let rows = model.displayRows
+        model.deleteRows(at: [0, 2, 4])
+        model.deleteRows(at: [0, 2])
+        model.moveRows(from: [0], to: 3)
+        XCTAssertEqual(model.displayRows, [rows[1], rows[3]])
+        XCTAssertEqual(model.stack, [4, 2])
+    }
+
+    func testIDsAcrossSwapDropAndClear() {
+        let model = CalculatorModel(stack: [2, 1])
+        let rows = model.displayRows
+        model.inputDigits("3")
+        model.swapXY()
+        XCTAssertEqual(model.displayRows.map(\.value), [1, 3, 2])
+        XCTAssertEqual(model.displayRows.last, rows.last)
+        model.drop()
+        model.drop()
+        XCTAssertEqual(model.displayRows, [rows[0]])
+        model.clearAll()
+        XCTAssertTrue(model.displayRows.isEmpty)
+    }
+
+    func testResultFormatting() {
+        let model = CalculatorModel()
+        XCTAssertEqual(model.formattedNumber(12345), "12,345")
+        XCTAssertEqual(model.formattedNumber(Decimal(2) / 3), "0.6666667")
     }
 }

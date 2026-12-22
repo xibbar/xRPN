@@ -9,26 +9,20 @@ import SwiftUI
 
 
 struct ContentView: View {
-//    @Environment(\.editMode) var editMode
-
-    @ObservedObject var calculator = CalculatorModel()
-
-
-
+    @StateObject private var calculator = CalculatorModel()
 
     var body: some View {
         VStack {
             HStack {
                 Spacer()
-                StackEditButton().environmentObject(calculator)
+                StackEditButton()
                     .padding()
             }
-            Spacer()
-            DisplayView().environmentObject(calculator)
-            //常にeditMode
-            //.environment(\.editMode, .constant(EditMode.active))
-            KeyboardView().environmentObject(calculator)
+            DisplayView()
+            KeyboardView()
         }
+        .environmentObject(calculator)
+        .environment(\.editMode, $calculator.editMode)
     }
 }
 
