@@ -197,10 +197,7 @@ struct MyEditButton: View {
 
     var body: some View {
         Button(action: {
-            if rpnData.enterringString != "" {
-                rpnData.stackNumbers.insert(Decimal(string: rpnData.enterringString)!, at: 0)
-                rpnData.enterringString = ""
-            }
+            guard rpnData.commitEntry() else { return }
             if editMode?.wrappedValue.isEditing == true {
                 editMode?.wrappedValue = .inactive
             } else {

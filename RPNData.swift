@@ -19,202 +19,157 @@ class RPNData: ObservableObject {
     @Published var stackNumbers: [Decimal] = []
     @Published var newEnterring: Bool = false
     let generator = UINotificationFeedbackGenerator()
-    let formatter = NumberFormatter()
-    
-    init () {
-        formatter.numberStyle = .decimal
-        formatter.locale = Locale(identifier: "ja_JP")
-        formatter.maximumFractionDigits = 7
-        
-    }
-    func toggleEditMode(mode:EditMode){
-        print(mode.isEditing)
-    }
-    var enterringNumber: Decimal {
-        get {
-            Decimal(string: enterringString)!
-        }
-    }
-    var formatEnterringString: String {
-        get {
-            enterringString
-        }
-    }
-    func fourOperatable() ->Bool {
-        if enterringString == "" {
-            return stackNumbers.count > 1
-        } else {
-            return stackNumbers.count > 0
-        }
-    }
-    func fourOperate(_ operateType: String) {
-        if fourOperatable() {
-            let tmp1:Decimal
-            let tmp2:Decimal
-            if enterringString == "" {
-                tmp1 = stackNumbers[0]
-                tmp2 = stackNumbers[1]
-                stackNumbers.remove(at: 0)
-            } else {
-                tmp1 = enterringNumber
-                tmp2 = stackNumbers[0]
-            }
-            switch operateType {
-            case "+" :
-                stackNumbers[0] = tmp2 + tmp1
-            case "-" :
-                stackNumbers[0] = tmp2 - tmp1
-            case "/" :
-                stackNumbers[0] = tmp2 / tmp1
-            case "*" :
-                stackNumbers[0] = tmp2 * tmp1
-            default:
-                break
-            }
-            enterringString = ""
 
-        } else {
-            self.generator.notificationOccurred(.warning)
+    // Decimal(string:) が長い入力を黙って丸めた場合も確定しない。
+    private var enterringNumber: Decimal? {
+        guard let value = Decimal(string: enterringString, locale: Locale(identifier: "en_US_POSIX")),
+              !value.isNaN else { return nil }
+        let parts = enterringString.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count <= 2 else { return nil }
+        let integer = parts[0].drop(while: { $0 == "0" })
+        var normalized = integer.isEmpty ? "0" : String(integer)
+        if parts.count == 2 {
+            var fraction = parts[1]
+            while fraction.last == "0" { fraction.removeLast() }
+            if !fraction.isEmpty { normalized += "." + fraction }
         }
+        return NSDecimalNumber(decimal: value).stringValue == normalized ? value : nil
+    }
 
+    private func warn() {
+        generator.notificationOccurred(.warning)
     }
-    func addStack() {
-        stackNumbers.insert(enterringNumber, at: 0)
-    }
-    func reset() {
+
+    private func clearEntry() {
         enterringString = ""
+        newEnterring = false
+    }
+
+    func fourOperatable() -> Bool {
+        stackNumbers.count >= (enterringString.isEmpty ? 2 : 1)
+    }
+
+    func fourOperate(_ operation: String) {
+        guard fourOperatable() else { return warn() }
+        let fromStack = enterringString.isEmpty
+        guard var rhs = fromStack ? stackNumbers.first : enterringNumber else { return warn() }
+        var lhs = stackNumbers[fromStack ? 1 : 0]
+        var result = Decimal.zero
+        let status: Decimal.CalculationError
+        switch operation {
+        case "+": status = NSDecimalAdd(&result, &lhs, &rhs, .plain)
+        case "-": status = NSDecimalSubtract(&result, &lhs, &rhs, .plain)
+        case "*": status = NSDecimalMultiply(&result, &lhs, &rhs, .plain)
+        case "/":
+            guard rhs != 0 else { return warn() }
+            status = NSDecimalDivide(&result, &lhs, &rhs, .plain)
+        default: return warn()
+        }
+        // 1÷3 のような通常の丸めは許容し、失敗時はスタックを消費しない。
+        guard (status == .noError || status == .lossOfPrecision), !result.isNaN else {
+            return warn()
+        }
+        stackNumbers.replaceSubrange(0..<(fromStack ? 2 : 1), with: [result])
+        clearEntry()
+    }
+
+    func reset() {
+        clearEntry()
         stackNumbers.removeAll()
     }
+
     func enterringStringWithDelimiter() -> String {
-        let num = enterringString
-        let range = num.range(of: ".")
-        if range != nil {
-            let prefix = num[num.startIndex..<range!.lowerBound]
-            let suffix = num[range!.upperBound...]
-            return formatter.string(from: Int(prefix)! as NSNumber)!+"."+suffix
-        } else {
-            return formatter.string(from: Int(num)! as NSNumber)!
+        guard !enterringString.isEmpty else { return "" }
+        let integer = enterringString.prefix(while: { $0 != "." })
+        let digits = integer.drop(while: { $0 == "0" })
+        var display = digits.isEmpty ? "0" : ""
+        let count = digits.count
+        for (index, digit) in digits.enumerated() {
+            if index > 0 && (count - index).isMultiple(of: 3) { display.append(",") }
+            display.append(digit)
         }
-    }
-    // AC all clear
-    func allClear() {
-        if stackNumbers.count == 0 && enterringString == ""  {
-            self.generator.notificationOccurred(.warning)
-        }
-        self.reset()
+        return display + enterringString[integer.endIndex...]
     }
 
-    // 坪
-    func tsubo() {
-        if newEnterring {
-            newEnterring = false
-            enterringString = "3.305"
-        }else if !enterringString.isEmpty {
-            addStack()
-            enterringString = "3.305"
-        }else {
-            enterringString = "3.305"
-        }
+    func allClear() {
+        if stackNumbers.isEmpty && enterringString.isEmpty { warn() }
+        reset()
     }
-    // 税
-    func tax() {
-        if newEnterring {
-            newEnterring = false
-            enterringString = "1.1"
-        }else if !enterringString.isEmpty {
-            addStack()
-            enterringString = "1.1"
-        }else {
-            enterringString = "1.1"
+
+    // 編集・交換時は入力を積んでから入力欄を消す。失敗時はどちらも維持する。
+    func commitEntry() -> Bool {
+        if enterringString.isEmpty { return true }
+        guard let number = enterringNumber else {
+            warn()
+            return false
         }
+        stackNumbers.insert(number, at: 0)
+        clearEntry()
+        return true
     }
-    
-    // X ⇔ Y 1行目と2行目を入れ替え
-    func xy_trade() {
-        if enterringString != "" {
-            addStack()
-        }
-        let tmp = stackNumbers[0]
-        stackNumbers[0] = stackNumbers[1]
-        stackNumbers[1] = tmp
+
+    private func constant(_ value: String) {
+        if !newEnterring && !commitEntry() { return }
         newEnterring = false
-        enterringString = ""
+        enterringString = value
     }
-    
-    // ドット.
+
+    func tsubo() { constant("3.305") }
+    func tax() { constant("1.1") }
+
+    func xy_trade() {
+        guard fourOperatable() else { return warn() }
+        guard commitEntry() else { return }
+        stackNumbers.swapAt(0, 1)
+    }
+
     func dot() {
-        if newEnterring {
+        if newEnterring || enterringString.isEmpty {
             newEnterring = false
             enterringString = "0."
-        }
-        else if enterringString == "" {
-            enterringString = "0."
-        }else if (enterringString.contains(".")){
-            self.generator.notificationOccurred(.warning)
-        }else {
-            let n = Decimal(string: enterringString)
-            let s = formatter.string(from: n! as NSDecimalNumber)
+        } else if enterringString.contains(".") {
+            warn()
+        } else {
             enterringString.append(".")
-            print(s!)
         }
-        
     }
-    // エンター Enter
+
     func enter() {
-        let enterringNumber = Decimal(string: enterringString)
-        if enterringString.isEmpty && stackNumbers.count > 0{
-            stackNumbers.insert(stackNumbers[0], at: 0)
-            enterringString=""
-            //enterringString = "\(stackNumbers[0])"
+        if enterringString.isEmpty {
+            guard let first = stackNumbers.first else { return warn() }
+            stackNumbers.insert(first, at: 0)
             return
         }
-            
-        // 入力がおかしい時
-        if enterringNumber == nil {
-            self.generator.notificationOccurred(.warning)
-        } else {
-            self.addStack()
-        }
+        guard let number = enterringNumber else { return warn() }
+        stackNumbers.insert(number, at: 0)
         newEnterring = true
     }
-    // 数値入力
-    func number(_ num:String) ->Void {
-        // 入力文字が0が連続するのは避ける
-        if enterringString == "0" {
-            if num == "0" || num == "00" {
-                self.generator.notificationOccurred(.warning)
-            } else {
-                enterringString = num
-            }
+
+    func number(_ num: String) {
+        if newEnterring {
+            newEnterring = false
+            enterringString = num
+        } else if enterringString == "0" {
+            if num == "0" || num == "00" { return warn() }
+            enterringString = num
         } else {
-            if newEnterring {
-                newEnterring = false
-                enterringString = num
-            } else {
-                enterringString = enterringString + num
-            }
-            
+            enterringString += num
         }
     }
-    // １文字削除
+
     func deleteLeft() {
-        if enterringString == "" {
-            self.generator.notificationOccurred(.warning)
-        } else {
-            enterringString = String(enterringString.dropLast())
-        }
+        guard !enterringString.isEmpty else { return warn() }
+        newEnterring = false
+        enterringString.removeLast()
     }
-    // Drop
+
     func drop() {
-        if enterringString != "" {
-            enterringString = ""
+        if !enterringString.isEmpty {
+            clearEntry()
+        } else if !stackNumbers.isEmpty {
+            stackNumbers.removeFirst()
         } else {
-            if stackNumbers.count > 0 {
-                stackNumbers.removeFirst()
-            } else {
-                enterringString = ""
-                self.generator.notificationOccurred(.warning)
-            }
+            warn()
         }
     }
 }

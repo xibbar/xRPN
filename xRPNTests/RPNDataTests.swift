@@ -117,3 +117,215 @@ final class RPNDataTests: XCTestCase {
         XCTAssertEqual(data.enterringStringWithDelimiter(), "1,234,567.00")
     }
 }
+
+// MARK: - 入力と表示の境界
+extension RPNDataTests {
+    func testGroupingBoundaries() {
+        let data = RPNData()
+        for (digits, expected) in [
+            ("0", "0"), ("999", "999"), ("1000", "1,000"),
+            ("999999", "999,999"), ("1000000", "1,000,000"),
+            ("1000.00000001", "1,000.00000001"),
+            ("9223372036854775807", "9,223,372,036,854,775,807")
+        ] {
+            data.reset()
+            for digit in digits {
+                if digit == "." { data.dot() } else { data.number(String(digit)) }
+            }
+            XCTAssertEqual(data.enterringStringWithDelimiter(), expected, digits)
+            XCTAssertEqual(data.enterringString, digits)
+        }
+    }
+
+    func testCarryPastIntMaxInCalculation() {
+        // 入力表示はIntに制限されるが、計算結果はDecimalで保持できる。
+        let keys = String(Int.max).map(String.init).joined(separator: " ")
+        check(keys + " ENTER 1 +", [Decimal(Int.max) + 1])
+    }
+
+    func testPrecisionBeyondSevenDisplayedPlaces() {
+        let unit = Decimal(1) / 100_000_000
+        check(". 00 00 00 0 1 ENTER 2 *", [unit * 2])
+        check("1 ENTER . 00 00 00 0 1 -", [1 - unit])
+        check("1 ENTER 3 /", [Decimal(1) / 3])
+    }
+
+    func testEditingAcrossDecimalPoint() {
+        check(". DEL", [], input: "0")
+        check(". DEL DEL", [])
+        check("1 . 00 DEL DEL", [], input: "1.")
+        check("1 . 00 DEL DEL DEL 2", [], input: "12")
+        check("1 . 2 DEL . 3", [], input: "1.3")
+        check("4 ENTER 5 DEL 6 +", [10])
+    }
+
+    func testZeroOperands() {
+        check("0 ENTER 5 -", [-5])
+        check("5 ENTER 0 *", [0])
+        check("0 ENTER 4 /", [0])
+        check("0 ENTER +", [0])
+        check("3 ENTER 3 - ENTER 7 +", [7, 0])
+    }
+
+    func testDigitsAfterEnteringZero() {
+        check("0 ENTER 1 2", [0], input: "12")
+        check("0 ENTER 1 2 +", [12])
+        check("0 ENTER 0 . 5", [0], input: "0.5")
+        check("1 2 ENTER DEL 3", [12], input: "13")
+    }
+
+    func testLargeIntegerDisplayAndEntry() {
+        let data = RPNData()
+        for digit in "9223372036854775808" { data.number(String(digit)) }
+        data.dot()
+        data.number("00")
+        XCTAssertEqual(data.enterringStringWithDelimiter(), "9,223,372,036,854,775,808.00")
+        data.enter()
+        XCTAssertEqual(data.stackNumbers, [Decimal(Int.max) + 1])
+    }
+
+    func testUnrepresentableInputIsPreserved() {
+        let data = RPNData()
+        data.stackNumbers = [7]
+        for size in [40, 200] {
+            let digits = String(repeating: "9", count: size)
+            data.enterringString = digits
+            XCTAssertEqual(data.enterringStringWithDelimiter().filter { $0 != "," }, digits)
+            data.enter()
+            data.xy_trade()
+            data.tax()
+            data.fourOperate("+")
+            XCTAssertFalse(data.commitEntry())
+            XCTAssertEqual(data.stackNumbers, [7])
+            XCTAssertEqual(data.enterringString, digits)
+            XCTAssertFalse(data.newEnterring)
+        }
+    }
+}
+
+// MARK: - 異常操作と復帰
+extension RPNDataTests {
+    func testOperandAvailabilityAtStackBoundary() {
+        let data = RPNData()
+        XCTAssertFalse(data.fourOperatable())
+        data.number("3")
+        XCTAssertFalse(data.fourOperatable())
+        data.enter()
+        XCTAssertTrue(data.fourOperatable())
+        data.drop()
+        XCTAssertFalse(data.fourOperatable())
+        data.enter()
+        XCTAssertTrue(data.fourOperatable())
+        data.fourOperate("-")
+        XCTAssertFalse(data.fourOperatable())
+        XCTAssertEqual(data.stackNumbers, [0])
+    }
+
+    func testRepeatedInvalidOperatorsDoNotConsumeInput() {
+        check("+ - * /", [])
+        check("9 + - * /", [], input: "9")
+        check("9 + - * / ENTER 3 /", [3])
+        check("7 ENTER 2 - * / + -", [5])
+        check("7 ENTER 2 - * / + - 4 *", [20])
+    }
+
+    func testEmptyOperationsAndRecovery() {
+        check("ENTER", [])
+        check("ENTER ENTER DEL DROP AC AC 4 ENTER 2 /", [2])
+        check("1 ENTER 2 + DEL DEL", [3])
+        check("1 ENTER 2 + DROP DROP 7", [], input: "7")
+        check("1 ENTER 2 + ENTER AC 8 ENTER 2 -", [6])
+        check(". . . 5 . . 0", [], input: "0.50")
+    }
+
+    func testDivisionByZeroPreservesEntryForCorrection() {
+        check("9 ENTER 7 ENTER 0 /", [7, 9], input: "0")
+        check("0 ENTER 0 /", [0], input: "0")
+        check("7 ENTER 0 / 2 /", [Decimal(35) / 10])
+        check("7 ENTER 0 . 00 / AC 4 ENTER *", [16])
+    }
+
+    func testDivisionByZeroPreservesStackOperands() {
+        check("9 ENTER 7 ENTER 2 ENTER 2 - /", [0, 7, 9])
+        check("9 ENTER 7 ENTER 2 ENTER 2 - / DROP 7 /", [1, 9])
+    }
+
+    func testSwapWithoutEnoughOperands() {
+        check("XY", [])
+        check("AC XY", [])
+        check("1 2 XY 3", [], input: "123")
+        check("2 ENTER 3 + XY", [5])
+    }
+
+    func testOverflowAndUnderflowPreserveOperands() {
+        let data = RPNData()
+        for value in [Decimal.greatestFiniteMagnitude, Decimal.leastNonzeroMagnitude] {
+            data.stackNumbers = [10, value, 7]
+            data.fourOperate(value > 1 ? "*" : "/")
+            XCTAssertEqual(data.stackNumbers, [10, value, 7])
+        }
+    }
+
+    func testInvalidOperatorPreservesStack() {
+        let data = RPNData()
+        data.stackNumbers = [2, 3]
+        data.fourOperate("?")
+        XCTAssertEqual(data.stackNumbers, [2, 3])
+    }
+
+    func testClearResetsEnterMode() {
+        let data = RPNData()
+        data.number("5")
+        data.enter()
+        data.allClear()
+        XCTAssertFalse(data.newEnterring)
+        data.enter()
+        XCTAssertFalse(data.newEnterring)
+    }
+}
+
+// MARK: - 複数段の計算
+extension RPNDataTests {
+    func testNestedExpressionsAndOperandOrder() {
+        check("2 ENTER 3 + 4 ENTER 5 + *", [45])
+        check("1 0 ENTER 2 - 3 ENTER 1 + /", [2])
+        check("9 ENTER 8 ENTER 2 / 3 ENTER 5 - * +", [1])
+        check("7 ENTER 2 ENTER 3 ENTER 4 ENTER 5 + * -", [-25, 7])
+        check("5 ENTER 8 - 2 * 4 /", [Decimal(-15) / 10])
+    }
+
+    func testRepeatedEnterAndResultReuse() {
+        check("3 ENTER ENTER ENTER", [3, 3, 3], input: "3")
+        check("3 ENTER ENTER ENTER + + +", [12])
+        check("2 ENTER * ENTER * ENTER *", [256])
+        check("6 ENTER 2 / ENTER ENTER * +", [12])
+    }
+
+    func testSwapDropAndContinue() {
+        check("7 ENTER 8 ENTER 3 XY -", [-5, 7])
+        check("7 ENTER 8 ENTER 3 XY - XY /", [Decimal(-5) / 7])
+        check("1 ENTER 2 ENTER 3 ENTER 4 XY DROP +", [6, 1])
+        check("1 ENTER 2 ENTER 3 XY DROP DROP DROP", [])
+    }
+
+    func testConstantsInChainedExpressions() {
+        check("1 00 税 * 税 /", [100])
+        check("2 0 坪 * 税 *", [Decimal(7271) / 100])
+        check("税 坪", [Decimal(11) / 10], input: "3.305")
+        check("1 00 ENTER 税 * 5 0 税 * +", [165])
+        check("2 ENTER 3 + 坪 *", [Decimal(16525) / 1000])
+    }
+
+    func testDeepStackMaintainsLIFOOrder() {
+        let data = RPNData()
+        for n in 1...100 {
+            for digit in String(n) { data.number(String(digit)) }
+            data.enter()
+        }
+        data.drop() // ENTER直後に残る入力欄だけを消す
+        XCTAssertEqual(data.stackNumbers, (1...100).reversed().map { Decimal($0) })
+        for _ in 1..<100 { data.fourOperate("+") }
+        XCTAssertEqual(data.stackNumbers, [5050])
+        XCTAssertTrue(data.enterringString.isEmpty)
+    }
+}

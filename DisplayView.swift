@@ -63,10 +63,7 @@ struct DisplayView: View {
             } else if rpnData.stackNumbers.count == 1 && rpnData.enterringString == "" {
                 self.generator.notificationOccurred(.warning)
             } else {
-                if rpnData.enterringString != "" {
-                    rpnData.addStack()
-                    rpnData.enterringString = ""
-                }
+                guard rpnData.commitEntry() else { return }
                 editMode?.wrappedValue = .active
                 print("active")
                 self.generator.notificationOccurred(.success)
