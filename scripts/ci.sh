@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-project=(-project xRPN.xcodeproj -scheme MyRPN -derivedDataPath "$PWD/build/DerivedData")
+project=(-project xRPN.xcodeproj -scheme xRPN -derivedDataPath "$PWD/build/DerivedData")
 
 case "${1:-}" in
   test)

@@ -31,10 +31,10 @@ iPhone・iPad向けの逆ポーランド記法（RPN）電卓です。数値を�
 Xcode 27.3、Swift 6言語モードで動作確認しています。アプリの最低対応OSはiOS 15、テストはiOS 17以上です。外部パッケージはありません。
 
 1. このブランチのリポジトリ直下で `open xRPN.xcodeproj` を実行します。
-2. スキームに **MyRPN**、実行先にインストール済みのiPhoneシミュレータを選びます。必要なランタイムは Xcode の Settings → Components で追加できます。
+2. スキームに **xRPN**、実行先にインストール済みのiPhoneシミュレータを選びます。必要なランタイムは Xcode の Settings → Components で追加できます。
 3. ⌘B でビルド、⌘R で起動、⌘U で全テストを実行します。
 
-実機に入れる場合は、ターゲット MyRPN の Signing & Capabilities で署名チームを確認してください。既存の Bundle ID は `jp.rabbix.MyRPN` です。
+実機に入れる場合は、ターゲット xRPN の Signing & Capabilities で署名チームを確認してください。既存の Bundle ID は `jp.rabbix.MyRPN` です。
 
 ## テストとCI
 

@@ -1,6 +1,6 @@
 import SwiftUI
 import XCTest
-@testable import MyRPN
+@testable import xRPN
 
 @MainActor
 final class CalculatorModelTests: XCTestCase {
