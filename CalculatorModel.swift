@@ -8,7 +8,6 @@ final class CalculatorModel: ObservableObject {
         let value: Decimal
     }
 
-    @Published var editMode: EditMode = .inactive
     @Published private var engine: RPNEngine
     // 表示順のID。値が同じ行でも移動・削除時に区別する。
     private var rowIDs: [UUID]
@@ -81,6 +80,11 @@ final class CalculatorModel: ObservableObject {
     func moveRows(from rows: IndexSet, to destination: Int) {
         guard let indices = stackIndices(rows), (0...stack.count).contains(destination) else { return }
         send(.move(indices, to: stack.count - destination))
+    }
+
+    func deleteRow(id: UUID) {
+        guard let index = rowIDs.firstIndex(of: id) else { return }
+        deleteRows(at: IndexSet(integer: index))
     }
 
     func deleteRows(at rows: IndexSet) {

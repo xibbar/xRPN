@@ -13,16 +13,10 @@ struct ContentView: View {
 
     var body: some View {
         VStack {
-            HStack {
-                Spacer()
-                StackEditButton()
-                    .padding()
-            }
             DisplayView()
             KeyboardView()
         }
         .environmentObject(calculator)
-        .environment(\.editMode, $calculator.editMode)
     }
 }
 

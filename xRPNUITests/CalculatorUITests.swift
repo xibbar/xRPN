@@ -84,4 +84,41 @@ final class CalculatorUITests: XCTestCase {
             expect(app, "stack.top", "2")
         }
     }
+
+    @MainActor
+    func testJapaneseDeleteButton() {
+        let app = launch()
+        press(app, "8", "enter", "3")
+        let top = app.staticTexts["stack.top"]
+        let start = top.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
+        let end = start.withOffset(CGVector(dx: -90, dy: 0))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+        let delete = app.buttons["削除"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 3))
+        delete.tap()
+        XCTAssertTrue(top.waitForNonExistence(timeout: 3))
+        expect(app, "entry", "3")
+    }
+
+    @MainActor
+    func testDirectStackGesturesPreserveEntry() {
+        let app = launch()
+        press(app, "8", "enter", "3", "enter", "5")
+        expect(app, "stack.top", "3")
+        let top = app.staticTexts["stack.top"]
+        let above = app.staticTexts["stack.row"]
+        top.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
+            .press(forDuration: 0.8, thenDragTo: above.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.25)),
+                   withVelocity: .slow, thenHoldForDuration: 0.7)
+        expect(app, "stack.top", "8")
+        expect(app, "entry", "5")
+        let right = top.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5))
+        let left = top.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
+        right.press(forDuration: 0.05, thenDragTo: left, withVelocity: .fast, thenHoldForDuration: 0)
+        expect(app, "stack.top", "3")
+        XCTAssertFalse(above.exists)
+        expect(app, "entry", "5")
+        press(app, "+")
+        expect(app, "stack.top", "8")
+    }
 }

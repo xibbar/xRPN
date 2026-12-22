@@ -22,7 +22,7 @@ iPhone・iPad向けの逆ポーランド記法（RPN）電卓です。数値を�
 - 入力中は入力値が右辺、スタックの先頭が左辺です。入力欄が空なら上位2つを使い、引き算は Y − X、割り算は Y ÷ X です。
 - 坪と税はそれぞれ `3.305` と `1.1` を入力します。掛けるか割るかは演算キーで選びます。
 - 左右矢印は X と Y を交換します。バックスペースは末尾の1文字、下向き三角は入力欄全体を消します。入力欄が空のときに下向き三角を押すと、先頭の値を取り除きます。AC は全消去です。
-- 鉛筆ボタンで編集を開始し、ドラッグで並べ替え、削除ボタンで不要な行を削除できます。入力値を含めて2つ以上の値があれば表示部のダブルタップでも編集を開始できます。編集中はチェックマークかダブルタップで終了します。
+- 確定済みの数値を長押しして上下にドラッグすると並べ替えられます。左にスワイプして「削除」をタップするか、左端までスワイプすると削除できます。入力中の数値はそのまま残ります。
 - 計算には Foundation の `Decimal` を使います。確定値の表示は小数点以下最大7桁です。計算は表示用に丸める前の値を使います。
 - ゼロ除算や値の不足、表現範囲を超える演算では入力とスタックを維持します。例えば `7 ENTER 0 ÷` のあとに `2 ÷` と入力すると 3.5 になります。
 
@@ -57,11 +57,11 @@ Xcode 27.3、Swift 6言語モードで動作確認しています。アプリの
 |---|---|
 | [RPNEngine.swift](RPNEngine.swift) | Foundationだけで動く入力、四則演算、スタック操作、エラー判定 |
 | [CalculatorModel.swift](CalculatorModel.swift) | エンジンと画面の橋渡し、行の識別、数値表示、触覚フィードバック |
-| [ContentView.swift](ContentView.swift) | 画面ごとのモデルの所有と編集状態の共有 |
+| [ContentView.swift](ContentView.swift) | 画面ごとのモデルの所有と共有 |
 | [DisplayView.swift](DisplayView.swift) | スタックの下寄せ表示、スクロール、編集 |
 | [KeyboardView.swift](KeyboardView.swift) | キー配置と入力操作 |
 | [CalculatorModelTests.swift](xRPNTests/CalculatorModelTests.swift) | キー操作、エンジン、表示順と編集の回帰テスト |
-| [CalculatorUITests.swift](xRPNUITests/CalculatorUITests.swift) | XCUITestで連続計算、全消去、ゼロ除算後の訂正、桁削除と減算を確認 |
+| [CalculatorUITests.swift](xRPNUITests/CalculatorUITests.swift) | XCUITestで連続計算、全消去、ゼロ除算後の訂正、桁削除、減算、スタックのドラッグと削除を確認 |
 
 計算仕様を変更するときは、先にキー列と期待するスタック・入力欄をテストに追加します。エンジンでは `stack[0]` が X です。画面の行番号からスタックへの変換はモデルで行います。
 
