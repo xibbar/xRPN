@@ -14,6 +14,10 @@
 		536B3D2D2779013C00394DC4 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 536B3D2C2779013C00394DC4 /* Preview Assets.xcassets */; };
 		5395DB9127A2741C005BAB15 /* RPNData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5395DB9027A2741C005BAB15 /* RPNData.swift */; };
 		53F16DAC2EE921D200C30007 /* xRPNApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53F16DAB2EE921D200C30007 /* xRPNApp.swift */; };
+		A34E09F128D849D1AF620004 /* RPNDataTests.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = A34E09F128D849D1AF620001 /* RPNDataTests.swift */;
+		};
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -26,6 +30,19 @@
 		5395DB9027A2741C005BAB15 /* RPNData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RPNData.swift; sourceTree = "<group>"; };
 		53F16DAB2EE921D200C30007 /* xRPNApp.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = xRPNApp.swift; sourceTree = "<group>"; };
 		53F16DAD2EE9255600C30007 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A34E09F128D849D1AF620001 /* RPNDataTests.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = RPNDataTests.swift;
+			sourceTree = "<group>";
+		};
+		A34E09F128D849D1AF620002 /* xRPNTests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = xRPNTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -44,6 +61,7 @@
 			children = (
 				536B3D242779013200394DC4 /* xRPN */,
 				536B3D232779013200394DC4 /* Products */,
+				A34E09F128D849D1AF620003 /* xRPNTests */,
 			);
 			sourceTree = "<group>";
 		};
@@ -51,6 +69,7 @@
 			isa = PBXGroup;
 			children = (
 				536B3D222779013200394DC4 /* MyRPN.app */,
+				A34E09F128D849D1AF620002 /* xRPNTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -78,6 +97,12 @@
 			path = "Preview Content";
 			sourceTree = "<group>";
 		};
+		A34E09F128D849D1AF620003 /* xRPNTests */ = {
+			isa = PBXGroup;
+			children = (A34E09F128D849D1AF620001 /* RPNDataTests.swift */,);
+			path = xRPNTests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -98,6 +123,17 @@
 			productReference = 536B3D222779013200394DC4 /* MyRPN.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A34E09F128D849D1AF620008 /* xRPNTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A34E09F128D849D1AF620009;
+			buildPhases = (A34E09F128D849D1AF620005 /* Sources */,);
+			buildRules = ();
+			dependencies = (A34E09F128D849D1AF620007,);
+			name = xRPNTests;
+			productName = xRPNTests;
+			productReference = A34E09F128D849D1AF620002;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -108,6 +144,10 @@
 				LastSwiftUpdateCheck = 1240;
 				LastUpgradeCheck = 2730;
 				TargetAttributes = {
+					A34E09F128D849D1AF620008 = {
+						CreatedOnToolsVersion = 27.3;
+						TestTargetID = 536B3D212779013200394DC4;
+					};
 					536B3D212779013200394DC4 = {
 						CreatedOnToolsVersion = 12.4;
 					};
@@ -127,6 +167,7 @@
 			projectRoot = "";
 			targets = (
 				536B3D212779013200394DC4 /* MyRPN */,
+				A34E09F128D849D1AF620008 /* xRPNTests */,
 			);
 		};
 /* End PBXProject section */
@@ -156,7 +197,31 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A34E09F128D849D1AF620005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (A34E09F128D849D1AF620004 /* RPNDataTests.swift in Sources */,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXContainerItemProxy section */
+		A34E09F128D849D1AF620006 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 536B3D1A2779013200394DC4;
+			proxyType = 1;
+			remoteGlobalIDString = 536B3D212779013200394DC4;
+			remoteInfo = MyRPN;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		A34E09F128D849D1AF620007 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 536B3D212779013200394DC4 /* MyRPN */;
+			targetProxy = A34E09F128D849D1AF620006;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		536B3D2F2779013C00394DC4 /* Debug */ = {
@@ -325,6 +390,36 @@
 			};
 			name = Release;
 		};
+		A34E09F128D849D1AF62000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			CODE_SIGN_STYLE = Automatic;
+			GENERATE_INFOPLIST_FILE = YES;
+			PRODUCT_BUNDLE_IDENTIFIER = jp.rabbix.MyRPN.tests;
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MyRPN.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MyRPN";
+			};
+			name = Debug;
+		};
+		A34E09F128D849D1AF62000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			CODE_SIGN_STYLE = Automatic;
+			GENERATE_INFOPLIST_FILE = YES;
+			PRODUCT_BUNDLE_IDENTIFIER = jp.rabbix.MyRPN.tests;
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MyRPN.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MyRPN";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -343,6 +438,12 @@
 				536B3D322779013C00394DC4 /* Debug */,
 				536B3D332779013C00394DC4 /* Release */,
 			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A34E09F128D849D1AF620009 /* Build configuration list for xRPNTests */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (A34E09F128D849D1AF62000A /* Debug */, A34E09F128D849D1AF62000B /* Release */,);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
