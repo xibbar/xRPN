@@ -11,13 +11,6 @@ struct KeyboardView: View {
     @EnvironmentObject private var rpnData: RPNData
     @Environment(\.editMode) var editMode
 
-    func move(from source: IndexSet, to destination: Int) {
-        rpnData.stackNumbers.move(fromOffsets: source, toOffset: destination)
-    }
-    func delete(from source: IndexSet?) {
-        rpnData.stackNumbers.remove(atOffsets: source!)
-    }
-
     var body: some View {
         VStack {
             HStack {

@@ -13,6 +13,7 @@
 		536B3D2A2779013C00394DC4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 536B3D292779013C00394DC4 /* Assets.xcassets */; };
 		536B3D2D2779013C00394DC4 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 536B3D2C2779013C00394DC4 /* Preview Assets.xcassets */; };
 		5395DB9127A2741C005BAB15 /* RPNData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5395DB9027A2741C005BAB15 /* RPNData.swift */; };
+		A1D72F9127A2741C005BAB15 /* RPNEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D72F9027A2741C005BAB15 /* RPNEngine.swift */; };
 		53F16DAC2EE921D200C30007 /* xRPNApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53F16DAB2EE921D200C30007 /* xRPNApp.swift */; };
 		A34E09F128D849D1AF620004 /* RPNDataTests.swift in Sources */ = {
 			isa = PBXBuildFile;
@@ -28,6 +29,7 @@
 		536B3D292779013C00394DC4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		536B3D2C2779013C00394DC4 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		5395DB9027A2741C005BAB15 /* RPNData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RPNData.swift; sourceTree = "<group>"; };
+		A1D72F9027A2741C005BAB15 /* RPNEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RPNEngine.swift; sourceTree = "<group>"; };
 		53F16DAB2EE921D200C30007 /* xRPNApp.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = xRPNApp.swift; sourceTree = "<group>"; };
 		53F16DAD2EE9255600C30007 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A34E09F128D849D1AF620001 /* RPNDataTests.swift */ = {
@@ -81,6 +83,7 @@
 				536B3D272779013200394DC4 /* ContentView.swift */,
 				531DFBD92A7DEFE2002D5726 /* DisplayView.swift */,
 				5395DB9027A2741C005BAB15 /* RPNData.swift */,
+				A1D72F9027A2741C005BAB15 /* RPNEngine.swift */,
 				5345D7EE27B64D3300D464F4 /* KeyboardView.swift */,
 				53F16DAD2EE9255600C30007 /* Info.plist */,
 				536B3D292779013C00394DC4 /* Assets.xcassets */,
@@ -191,6 +194,7 @@
 			files = (
 				536B3D282779013200394DC4 /* ContentView.swift in Sources */,
 				5395DB9127A2741C005BAB15 /* RPNData.swift in Sources */,
+				A1D72F9127A2741C005BAB15 /* RPNEngine.swift in Sources */,
 				53F16DAC2EE921D200C30007 /* xRPNApp.swift in Sources */,
 				5345D7EF27B64D3300D464F4 /* KeyboardView.swift in Sources */,
 				531DFBDA2A7DEFE2002D5726 /* DisplayView.swift in Sources */,

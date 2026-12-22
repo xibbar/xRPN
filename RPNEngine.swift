@@ -1,0 +1,160 @@
+import Foundation
+
+/// X は stack[0]。ENTER直後は同じ数値が入力欄にも残る。
+struct RPNEngine: Equatable {
+    enum Operation: String {
+        case add = "+", subtract = "-", multiply = "*", divide = "/"
+    }
+
+    enum Action {
+        case digits(String), dot, enter, deleteLeft, drop, clear
+        case calculate(Operation), swap, commit, tax, tsubo
+        case move(IndexSet, to: Int), remove(IndexSet)
+    }
+
+    enum Failure: Error {
+        case insufficientOperands, invalidNumber, divisionByZero, outOfRange
+        case invalidKey, invalidSelection
+    }
+
+    private(set) var entry = ""
+    private(set) var stack: [Decimal]
+    private(set) var replaceOnDigit = false
+
+    init(stack: [Decimal] = []) {
+        self.stack = stack
+    }
+
+    var canCalculate: Bool { stack.count >= (entry.isEmpty ? 2 : 1) }
+
+    // すべての検証を変更前に済ませ、失敗した場合は状態を維持する。
+    mutating func apply(_ action: Action) throws {
+        switch action {
+        case .digits(let digits):
+            guard digits == "00" || (digits.utf8.count == 1 && digits.utf8.allSatisfy({ (48...57).contains($0) })) else {
+                throw Failure.invalidKey
+            }
+            if replaceOnDigit {
+                replaceOnDigit = false
+                entry = digits
+            } else if entry == "0" {
+                guard digits != "0", digits != "00" else { throw Failure.invalidKey }
+                entry = digits
+            } else {
+                entry += digits
+            }
+        case .dot:
+            if replaceOnDigit || entry.isEmpty {
+                replaceOnDigit = false
+                entry = "0."
+            } else {
+                guard !entry.contains(".") else { throw Failure.invalidKey }
+                entry.append(".")
+            }
+        case .enter:
+            if entry.isEmpty {
+                guard let first = stack.first else { throw Failure.insufficientOperands }
+                stack.insert(first, at: 0)
+            } else {
+                guard let value = entryNumber else { throw Failure.invalidNumber }
+                stack.insert(value, at: 0)
+                replaceOnDigit = true
+            }
+        case .deleteLeft:
+            guard !entry.isEmpty else { throw Failure.invalidKey }
+            replaceOnDigit = false
+            entry.removeLast()
+        case .drop:
+            if !entry.isEmpty { clearEntry() }
+            else if !stack.isEmpty { stack.removeFirst() }
+            else { throw Failure.insufficientOperands }
+        case .clear:
+            guard !stack.isEmpty || !entry.isEmpty else { throw Failure.invalidKey }
+            self = RPNEngine()
+        case .commit:
+            try commitEntry()
+        case .swap:
+            guard canCalculate else { throw Failure.insufficientOperands }
+            try commitEntry()
+            stack.swapAt(0, 1)
+        case .calculate(let operation):
+            try calculate(operation)
+        case .tax:
+            try setConstant("1.1")
+        case .tsubo:
+            try setConstant("3.305")
+        case .remove(let indices):
+            try validate(indices)
+            for index in indices.reversed() { stack.remove(at: index) }
+        case .move(let indices, let destination):
+            guard (0...stack.count).contains(destination) else { throw Failure.invalidSelection }
+            try validate(indices)
+            // SwiftUI の移動先は削除前の位置で渡される。
+            let insertion = destination - indices.count(in: 0..<destination)
+            let moved = indices.map { stack[$0] }
+            for index in indices.reversed() { stack.remove(at: index) }
+            stack.insert(contentsOf: moved, at: insertion)
+        }
+    }
+
+    private func validate(_ indices: IndexSet) throws {
+        guard indices.allSatisfy(stack.indices.contains) else { throw Failure.invalidSelection }
+    }
+
+    private mutating func clearEntry() {
+        entry = ""
+        replaceOnDigit = false
+    }
+
+    private mutating func commitEntry() throws {
+        guard !entry.isEmpty else { return }
+        guard let value = entryNumber else { throw Failure.invalidNumber }
+        stack.insert(value, at: 0)
+        clearEntry()
+    }
+
+    private mutating func setConstant(_ value: String) throws {
+        if !replaceOnDigit { try commitEntry() }
+        replaceOnDigit = false
+        entry = value
+    }
+
+    // Decimal(string:) が長い入力を黙って丸めた場合も確定しない。
+    private var entryNumber: Decimal? {
+        guard let value = Decimal(string: entry, locale: Locale(identifier: "en_US_POSIX")),
+              !value.isNaN else { return nil }
+        let parts = entry.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count <= 2 else { return nil }
+        let integer = parts[0].drop(while: { $0 == "0" })
+        var normalized = integer.isEmpty ? "0" : String(integer)
+        if parts.count == 2 {
+            var fraction = parts[1]
+            while fraction.last == "0" { fraction.removeLast() }
+            if !fraction.isEmpty { normalized += "." + fraction }
+        }
+        return NSDecimalNumber(decimal: value).stringValue == normalized ? value : nil
+    }
+
+    private mutating func calculate(_ operation: Operation) throws {
+        guard canCalculate else { throw Failure.insufficientOperands }
+        let fromStack = entry.isEmpty
+        guard var rhs = fromStack ? stack.first : entryNumber else { throw Failure.invalidNumber }
+        var lhs = stack[fromStack ? 1 : 0]
+        var result = Decimal.zero
+        let status: Decimal.CalculationError
+        switch operation {
+        case .add: status = NSDecimalAdd(&result, &lhs, &rhs, .plain)
+        case .subtract: status = NSDecimalSubtract(&result, &lhs, &rhs, .plain)
+        case .multiply: status = NSDecimalMultiply(&result, &lhs, &rhs, .plain)
+        case .divide:
+            guard rhs != 0 else { throw Failure.divisionByZero }
+            status = NSDecimalDivide(&result, &lhs, &rhs, .plain)
+        }
+        // 1÷3 のような通常の丸めは許容し、失敗時はスタックを消費しない。
+        guard (status == .noError || status == .lossOfPrecision), !result.isNaN else {
+            throw Failure.outOfRange
+        }
+        stack.replaceSubrange(0..<(fromStack ? 2 : 1), with: [result])
+        clearEntry()
+    }
+}

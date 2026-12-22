@@ -121,14 +121,13 @@ final class RPNDataTests: XCTestCase {
 // MARK: - 入力と表示の境界
 extension RPNDataTests {
     func testGroupingBoundaries() {
-        let data = RPNData()
         for (digits, expected) in [
             ("0", "0"), ("999", "999"), ("1000", "1,000"),
             ("999999", "999,999"), ("1000000", "1,000,000"),
             ("1000.00000001", "1,000.00000001"),
             ("9223372036854775807", "9,223,372,036,854,775,807")
         ] {
-            data.reset()
+            let data = RPNData()
             for digit in digits {
                 if digit == "." { data.dot() } else { data.number(String(digit)) }
             }
@@ -185,11 +184,10 @@ extension RPNDataTests {
     }
 
     func testUnrepresentableInputIsPreserved() {
-        let data = RPNData()
-        data.stackNumbers = [7]
         for size in [40, 200] {
             let digits = String(repeating: "9", count: size)
-            data.enterringString = digits
+            let data = RPNData(stack: [7])
+            for digit in digits { data.number(String(digit)) }
             XCTAssertEqual(data.enterringStringWithDelimiter().filter { $0 != "," }, digits)
             data.enter()
             data.xy_trade()
@@ -258,17 +256,15 @@ extension RPNDataTests {
     }
 
     func testOverflowAndUnderflowPreserveOperands() {
-        let data = RPNData()
         for value in [Decimal.greatestFiniteMagnitude, Decimal.leastNonzeroMagnitude] {
-            data.stackNumbers = [10, value, 7]
+            let data = RPNData(stack: [10, value, 7])
             data.fourOperate(value > 1 ? "*" : "/")
             XCTAssertEqual(data.stackNumbers, [10, value, 7])
         }
     }
 
     func testInvalidOperatorPreservesStack() {
-        let data = RPNData()
-        data.stackNumbers = [2, 3]
+        let data = RPNData(stack: [2, 3])
         data.fourOperate("?")
         XCTAssertEqual(data.stackNumbers, [2, 3])
     }
@@ -327,5 +323,69 @@ extension RPNDataTests {
         for _ in 1..<100 { data.fourOperate("+") }
         XCTAssertEqual(data.stackNumbers, [5050])
         XCTAssertTrue(data.enterringString.isEmpty)
+    }
+}
+
+// UIや触覚フィードバックを介さず、状態遷移を直接検証する。
+final class RPNEngineTests: XCTestCase {
+    func testEnterAndReuseResult() throws {
+        var engine = RPNEngine()
+        try engine.apply(.digits("5"))
+        try engine.apply(.enter)
+        XCTAssertTrue(engine.replaceOnDigit)
+        try engine.apply(.calculate(.multiply))
+        XCTAssertEqual(engine.stack, [25])
+        XCTAssertEqual(engine.entry, "")
+        XCTAssertFalse(engine.replaceOnDigit)
+        try engine.apply(.enter)
+        try engine.apply(.calculate(.subtract))
+        XCTAssertEqual(engine.stack, [0])
+    }
+
+    func testDivisionFailureDoesNotChangeState() throws {
+        var engine = RPNEngine(stack: [8])
+        try engine.apply(.digits("0"))
+        let original = engine
+        XCTAssertThrowsError(try engine.apply(.calculate(.divide))) {
+            XCTAssertEqual($0 as? RPNEngine.Failure, .divisionByZero)
+        }
+        XCTAssertEqual(engine, original)
+        try engine.apply(.digits("2"))
+        try engine.apply(.calculate(.divide))
+        XCTAssertEqual(engine.stack, [4])
+    }
+
+    func testMoveAndRemoveUsingOriginalOffsets() throws {
+        var engine = RPNEngine(stack: [1, 2, 3, 4, 5])
+        try engine.apply(.digits("9"))
+        try engine.apply(.move(IndexSet([0, 2]), to: 5))
+        XCTAssertEqual(engine.stack, [2, 4, 5, 1, 3])
+        try engine.apply(.move(IndexSet(integer: 4), to: 0))
+        XCTAssertEqual(engine.stack, [3, 2, 4, 5, 1])
+        try engine.apply(.remove(IndexSet([1, 3])))
+        XCTAssertEqual(engine.stack, [3, 4, 1])
+        XCTAssertEqual(engine.entry, "9")
+    }
+
+    func testInvalidActionsLeaveStateIntact() {
+        var engine = RPNEngine(stack: [1])
+        let original = engine
+        let actions: [RPNEngine.Action] = [
+            .remove(IndexSet([0, 1])), .move(IndexSet(integer: 0), to: 2),
+            .move(IndexSet(integer: 1), to: 0), .digits("1x"), .swap, .calculate(.add)
+        ]
+        for action in actions {
+            XCTAssertThrowsError(try engine.apply(action))
+            XCTAssertEqual(engine, original)
+        }
+    }
+
+    func testCommitAndReuseEntry() throws {
+        var engine = RPNEngine()
+        try engine.apply(.tax)
+        try engine.apply(.commit)
+        try engine.apply(.commit)
+        XCTAssertEqual(engine.stack, [Decimal(11) / 10])
+        XCTAssertEqual(engine.entry, "")
     }
 }

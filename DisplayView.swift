@@ -71,10 +71,10 @@ struct DisplayView: View {
         }
     }
     func move(from source: IndexSet, to destination: Int) {
-        rpnData.stackNumbers.move(fromOffsets: source, toOffset: destination)
+        rpnData.move(source, to: destination)
     }
-    func delete(from source: IndexSet?) {
-        rpnData.stackNumbers.remove(atOffsets: source!)
+    func delete(from source: IndexSet) {
+        rpnData.remove(source)
     }
     func buildView(stackNumbers: [Decimal], index: Int) -> AnyView {
         let color:Color
