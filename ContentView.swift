@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-let feedbackGenerator = UINotificationFeedbackGenerator()
 
 
 struct ContentView: View {

@@ -178,13 +178,14 @@ struct CalculatorKeyStyle: ButtonStyle {
         configuration.label
             .font(.title2)
             .frame(width: width, height: height)
-            .foregroundColor(Color.white)
+            .foregroundStyle(Color.white)
             .background(configuration.isPressed ? pressedColor : color )
-            .cornerRadius(cornerRadius)
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .circular))
     }
 }
 /// オリジナルEditButton
 struct StackEditButton: View {
+    private let feedbackGenerator = UINotificationFeedbackGenerator()
     @Environment(\.editMode) var editMode
     @EnvironmentObject private var calculator: CalculatorModel
 

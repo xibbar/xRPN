@@ -23,7 +23,7 @@ struct DisplayView: View {
                 Text("0")
                     .font(.largeTitle)
                     .frame(maxWidth: .infinity, alignment: .trailing)
-                    .foregroundColor(.blue)
+                    .foregroundStyle(.blue)
                     .rotationEffect(Angle(degrees: 180))
 
                 
@@ -31,7 +31,7 @@ struct DisplayView: View {
             } else if calculator.entry != "" {
                 Text(calculator.formattedEntry).font(.largeTitle)
                     .frame(maxWidth: .infinity, alignment: .trailing)
-                    .foregroundColor(Color.orange)
+                    .foregroundStyle(Color.orange)
                     .rotationEffect(Angle(degrees: 180))
             }
             ForEach(Array(calculator.stack.enumerated()), id: \.offset) { _, number in
@@ -85,7 +85,7 @@ struct DisplayView: View {
         return AnyView(Text(numberString)
                         .font(.largeTitle)
                         .frame(maxWidth: .infinity, alignment: .trailing)
-                        .foregroundColor(color)
+                        .foregroundStyle(color)
         )
     }
     func formattedNumber(_ number: Decimal) -> String {
