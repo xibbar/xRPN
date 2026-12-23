@@ -85,7 +85,7 @@ struct DisplayView: View {
         UIPasteboard.general.string = text
         if calculator.haptics { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
         copyNotice = UUID()
-        UIAccessibility.post(notification: .announcement, argument: "コピーしました")
+        UIAccessibility.post(notification: .announcement, argument: String(localized: "コピーしました"))
     }
 
     private func line(_ text: String, color: Color) -> some View {

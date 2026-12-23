@@ -11,6 +11,7 @@
 		5345D7EF27B64D3300D464F4 /* KeyboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5345D7EE27B64D3300D464F4 /* KeyboardView.swift */; };
 		536B3D282779013200394DC4 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 536B3D272779013200394DC4 /* ContentView.swift */; };
 		536B3D2A2779013C00394DC4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 536B3D292779013C00394DC4 /* Assets.xcassets */; };
+		ABC001002779013C00394DC4 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = ABC001012779013C00394DC4 /* Localizable.xcstrings */; };
 		536B3D2D2779013C00394DC4 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 536B3D2C2779013C00394DC4 /* Preview Assets.xcassets */; };
 		5395DB9127A2741C005BAB15 /* CalculatorModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5395DB9027A2741C005BAB15 /* CalculatorModel.swift */; };
 		A1D72F9127A2741C005BAB15 /* RPNEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D72F9027A2741C005BAB15 /* RPNEngine.swift */; };
@@ -31,6 +32,7 @@
 		536B3D222779013200394DC4 /* xRPN.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = xRPN.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		536B3D272779013200394DC4 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		536B3D292779013C00394DC4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		ABC001012779013C00394DC4 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		536B3D2C2779013C00394DC4 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		5395DB9027A2741C005BAB15 /* CalculatorModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculatorModel.swift; sourceTree = "<group>"; };
 		A1D72F9027A2741C005BAB15 /* RPNEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RPNEngine.swift; sourceTree = "<group>"; };
@@ -106,6 +108,7 @@
 				5345D7EE27B64D3300D464F4 /* KeyboardView.swift */,
 				53F16DAD2EE9255600C30007 /* Info.plist */,
 				536B3D292779013C00394DC4 /* Assets.xcassets */,
+				ABC001012779013C00394DC4 /* Localizable.xcstrings */,
 				536B3D2B2779013C00394DC4 /* Preview Content */,
 			);
 			name = xRPN;
@@ -202,6 +205,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				ja,
 				Base,
 			);
 			mainGroup = 536B3D192779013200394DC4;
@@ -223,6 +227,7 @@
 			files = (
 				536B3D2D2779013C00394DC4 /* Preview Assets.xcassets in Resources */,
 				536B3D2A2779013C00394DC4 /* Assets.xcassets in Resources */,
+				ABC001002779013C00394DC4 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -424,7 +429,7 @@
 					"@executable_path/Frameworks",
 				);
 				"OTHER_CODE_SIGN_FLAGS[sdk=*]" = "--generate-entitlement-der";
-				PRODUCT_BUNDLE_IDENTIFIER = jp.rabbix.MyRPN;
+				PRODUCT_BUNDLE_IDENTIFIER = net.xibbar.xRPN;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -446,7 +451,7 @@
 					"@executable_path/Frameworks",
 				);
 				"OTHER_CODE_SIGN_FLAGS[sdk=*]" = "--generate-entitlement-der";
-				PRODUCT_BUNDLE_IDENTIFIER = jp.rabbix.MyRPN;
+				PRODUCT_BUNDLE_IDENTIFIER = net.xibbar.xRPN;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -459,7 +464,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = jp.rabbix.MyRPN.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = net.xibbar.xRPN.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -474,7 +479,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 			CODE_SIGN_STYLE = Automatic;
 			GENERATE_INFOPLIST_FILE = YES;
-			PRODUCT_BUNDLE_IDENTIFIER = jp.rabbix.MyRPN.tests;
+			PRODUCT_BUNDLE_IDENTIFIER = net.xibbar.xRPN.tests;
 			PRODUCT_NAME = "$(TARGET_NAME)";
 			SWIFT_VERSION = 6.0;
 			TARGETED_DEVICE_FAMILY = "1,2";
@@ -488,7 +493,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = jp.rabbix.MyRPN.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = net.xibbar.xRPN.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -503,7 +508,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 			CODE_SIGN_STYLE = Automatic;
 			GENERATE_INFOPLIST_FILE = YES;
-			PRODUCT_BUNDLE_IDENTIFIER = jp.rabbix.MyRPN.tests;
+			PRODUCT_BUNDLE_IDENTIFIER = net.xibbar.xRPN.tests;
 			PRODUCT_NAME = "$(TARGET_NAME)";
 			SWIFT_VERSION = 6.0;
 			TARGETED_DEVICE_FAMILY = "1,2";

@@ -3,10 +3,10 @@ import UIKit
 
 final class CalculatorUITests: XCTestCase {
     @MainActor
-    private func launch() -> XCUIApplication {
+    private func launch(language: String = "ja") -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-xRPN-UI-Test", "-xRPN-Reset"]
+        app.launchArguments = ["-xRPN-UI-Test", "-xRPN-Reset", "-AppleLanguages", "(\(language))"]
         app.launch()
         return app
     }
@@ -183,7 +183,7 @@ final class CalculatorUITests: XCTestCase {
         let app = launch()
         press(app, "8", "enter", "2", "+", "5", ".")
         app.terminate()
-        app.launchArguments = ["-xRPN-UI-Test"]
+        app.launchArguments = ["-xRPN-UI-Test", "-AppleLanguages", "(ja)"]
         app.launch()
         expect(app, "stack.top", "10")
         expect(app, "entry", "5.")
@@ -196,5 +196,17 @@ final class CalculatorUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["まだ計算履歴がありません"].waitForExistence(timeout: 3))
         app.buttons["閉じる"].tap()
         expect(app, "entry", "5.")
+    }
+
+    @MainActor
+    func testEnglishInterface() {
+        let app = launch(language: "en")
+        XCTAssertEqual(app.buttons["key.tsubo"].label, "Tsubo")
+        XCTAssertEqual(app.buttons["key.tax"].label, "Tax")
+        app.buttons["help"].tap()
+        XCTAssertTrue(app.staticTexts["How to Use"].waitForExistence(timeout: 5))
+        app.buttons["Close"].tap()
+        app.buttons["history"].tap()
+        XCTAssertTrue(app.staticTexts["No calculations yet"].waitForExistence(timeout: 5))
     }
 }

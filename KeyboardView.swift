@@ -23,12 +23,12 @@ struct KeyboardView: View {
                         .disabled(!calculator.canUndo)
                         .opacity(calculator.canUndo ? 1 : 0.5)
                         .padding(.bottom, 3)
-                    TextKey(title: "坪", identifier: "tsubo", height: 27, color: Color.gray,
+                    TextKey(title: String(localized: "坪"), identifier: "tsubo", height: 27, color: Color.gray,
                              cornerRadius: 5, action: {
                         calculator.insertFactor(FactorSettings.number(tsubo) ?? Decimal(3305) / 1000)
                     })
                     .padding(.bottom, 3)
-                    TextKey(title: "税", identifier: "tax", height: 27, color: Color.gray,
+                    TextKey(title: String(localized: "税"), identifier: "tax", height: 27, color: Color.gray,
                              cornerRadius: 5, action: {
                         calculator.insertFactor(1 + (FactorSettings.number(tax) ?? 10) / 100)
                     })
@@ -189,6 +189,8 @@ struct CalculatorKeyStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.title2)
+            .lineLimit(1)
+            .minimumScaleFactor(0.55)
             .frame(width: width, height: height)
             .foregroundStyle(Color.white)
             .background(configuration.isPressed ? pressedColor : color )
