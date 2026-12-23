@@ -17,23 +17,23 @@ struct KeyboardView: View {
         VStack {
             HStack {
                 VStack {
-                    SymbolKey(systemName: "arrow.uturn.backward", color: .gray, action: calculator.undo)
+                    SymbolKey(systemName: "arrow.uturn.backward", color: Color("FunctionKey"), action: calculator.undo)
                         .accessibilityLabel("1つ戻る")
                         .accessibilityIdentifier("key.undo")
                         .disabled(!calculator.canUndo)
                         .opacity(calculator.canUndo ? 1 : 0.5)
                         .padding(.bottom, 3)
-                    TextKey(title: String(localized: "坪"), identifier: "tsubo", height: 27, color: Color.gray,
+                    TextKey(title: String(localized: "坪"), identifier: "tsubo", height: 27, color: Color("FunctionKey"),
                              cornerRadius: 5, action: {
                         calculator.insertFactor(FactorSettings.number(tsubo) ?? Decimal(3305) / 1000)
                     })
                     .padding(.bottom, 3)
-                    TextKey(title: String(localized: "税"), identifier: "tax", height: 27, color: Color.gray,
+                    TextKey(title: String(localized: "税"), identifier: "tax", height: 27, color: Color("FunctionKey"),
                              cornerRadius: 5, action: {
                         calculator.insertFactor(1 + (FactorSettings.number(tax) ?? 10) / 100)
                     })
                         .padding(.bottom, 3)
-                    SymbolKey(systemName: "arrow.turn.right.up", height: 140, color: Color.green, action: {
+                    SymbolKey(systemName: "arrow.turn.right.up", height: 140, color: Color("EnterKey"), action: {
                         calculator.enter()
                     })
                         .accessibilityIdentifier("key.enter")
@@ -88,19 +88,19 @@ struct KeyboardView: View {
                     }
                 }
                 VStack {
-                    TextKey(title: "÷", color: Color.orange, action: {
+                    TextKey(title: "÷", color: Color("OperatorKey"), action: {
                         calculator.calculate("/")
                     })
                         .padding(.bottom, 3)
-                    TextKey(title: "×", color: Color.orange, action: {
+                    TextKey(title: "×", color: Color("OperatorKey"), action: {
                         calculator.calculate("*")
                     })
                         .padding(.bottom, 3)
-                    TextKey(title: "-", color: Color.orange, action: {
+                    TextKey(title: "-", color: Color("OperatorKey"), action: {
                         calculator.calculate("-")
                     })
                         .padding(.bottom, 3)
-                    TextKey(title: "+", color: Color.orange, action: {
+                    TextKey(title: "+", color: Color("OperatorKey"), action: {
                         calculator.calculate("+")
                     })
                         .padding(.bottom, 3)
@@ -108,28 +108,28 @@ struct KeyboardView: View {
             }
             HStack {
                 VStack(spacing: 11) {
-                    SymbolKey(systemName: "plus.forwardslash.minus", height: 27, color: .gray,
+                    SymbolKey(systemName: "plus.forwardslash.minus", height: 27, color: Color("FunctionKey"),
                               cornerRadius: 5, action: calculator.toggleSign)
                         .accessibilityLabel("符号を反転")
                         .accessibilityIdentifier("key.sign")
-                    SymbolKey(systemName: "arrow.left.and.right", height: 27, color: .gray,
+                    SymbolKey(systemName: "arrow.left.and.right", height: 27, color: Color("FunctionKey"),
                               cornerRadius: 5, action: calculator.swapXY)
                         .accessibilityLabel("XとYを入れ替え")
                         .accessibilityIdentifier("key.swap")
                 }
                 .padding(.bottom, 3)
-                SymbolKey(systemName: "delete.left", color: Color.gray, action: {
+                SymbolKey(systemName: "delete.left", color: Color("FunctionKey"), action: {
                     calculator.deleteLastCharacter()
 
                 })
                     .accessibilityIdentifier("key.backspace")
                     .padding(.bottom, 3)
-                SymbolKey(systemName: "arrowtriangle.down", color: Color.gray, action: {
+                SymbolKey(systemName: "arrowtriangle.down", color: Color("FunctionKey"), action: {
                     calculator.drop()
                 })
                     .accessibilityIdentifier("key.drop")
                     .padding(.bottom, 3)
-                SymbolKey(label: "AC", systemName: "clear", width: 140, color: Color.pink, action: {
+                SymbolKey(label: "AC", systemName: "clear", width: 140, color: Color("ClearKey"), action: {
                     calculator.clearAll()
                 })
                     .accessibilityIdentifier("key.clear")
@@ -144,7 +144,6 @@ struct TextKey: View {
     var width: CGFloat = 65
     var height: CGFloat = 65
     var color: Color = Color("DarkGray")
-    var pressedColor: Color = .white
     var cornerRadius: CGFloat = 10
     var action: () -> Void
         
@@ -153,7 +152,7 @@ struct TextKey: View {
             self.action()
         }
         .accessibilityIdentifier("key.\(identifier ?? title)")
-        .buttonStyle(CalculatorKeyStyle(height: height, width: width, color: color, pressedColor: pressedColor, cornerRadius: cornerRadius))
+        .buttonStyle(CalculatorKeyStyle(height: height, width: width, color: color, cornerRadius: cornerRadius))
     }
 }
 struct SymbolKey: View {
@@ -162,7 +161,6 @@ struct SymbolKey: View {
     var width: CGFloat = 65
     var height: CGFloat = 65
     var color: Color = Color("DarkGray")
-    var pressedColor: Color = .white
     var cornerRadius: CGFloat = 10
     var action: () -> Void
         
@@ -177,14 +175,13 @@ struct SymbolKey: View {
                 
             }
         }
-        .buttonStyle(CalculatorKeyStyle(height: height, width: width, color: color, pressedColor: pressedColor, cornerRadius: cornerRadius))
+        .buttonStyle(CalculatorKeyStyle(height: height, width: width, color: color, cornerRadius: cornerRadius))
     }
 }
 struct CalculatorKeyStyle: ButtonStyle {
     var height: CGFloat = 65
     var width: CGFloat = 65
     var color: Color = Color("DarkGray")
-    var pressedColor: Color = .white
     var cornerRadius: CGFloat = 10
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -193,7 +190,9 @@ struct CalculatorKeyStyle: ButtonStyle {
             .minimumScaleFactor(0.55)
             .frame(width: width, height: height)
             .foregroundStyle(Color.white)
-            .background(configuration.isPressed ? pressedColor : color )
+            .background {
+                color.overlay(Color.black.opacity(configuration.isPressed ? 0.25 : 0))
+            }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .circular))
     }
 }

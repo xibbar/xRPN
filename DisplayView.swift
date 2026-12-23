@@ -43,7 +43,7 @@ struct DisplayView: View {
 
                     if showsInput {
                         line(calculator.entry.isEmpty ? "0" : calculator.formattedEntry,
-                             color: calculator.entry.isEmpty ? .blue : .orange)
+                             color: calculator.entry.isEmpty ? Color("EmptyEntry") : Color("ActiveEntry"))
                             .onTapGesture { copy(calculator.entryCopyText) }
                             .accessibilityIdentifier("entry")
                             .id("input")
