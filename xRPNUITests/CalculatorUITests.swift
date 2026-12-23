@@ -67,6 +67,8 @@ final class CalculatorUITests: XCTestCase {
             ? [.portrait, .landscapeLeft] : [.portrait]
         for orientation in orientations {
             device.orientation = orientation
+            let clear = app.buttons["key.clear"]
+            XCTAssertTrue(clear.wait(for: \.isHittable, toEqual: true, timeout: 8))
             press(app, "clear", "8", "enter", "6")
             expect(app, "stack.top", "8")
             expect(app, "entry", "6")
@@ -89,6 +91,18 @@ final class CalculatorUITests: XCTestCase {
                 XCTAssertTrue(element.isHittable, element.identifier)
             }
             XCTAssertLessThanOrEqual(app.staticTexts["stack.top"].frame.maxY, app.staticTexts["entry"].frame.minY)
+            if UIDevice.current.userInterfaceIdiom == .pad {
+                let entry = app.staticTexts["entry"].frame
+                let seven = app.buttons["key.7"].frame
+                if window.width >= 760 && orientation.isLandscape {
+                    XCTAssertLessThan(entry.maxX, undo.minX)
+                } else {
+                    XCTAssertLessThanOrEqual(entry.maxY, seven.minY)
+                }
+                if window.width >= 760 && window.height >= 700 {
+                    XCTAssertGreaterThan(seven.width, 65)
+                }
+            }
             press(app, "-")
             expect(app, "stack.top", "2")
         }

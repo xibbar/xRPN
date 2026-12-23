@@ -40,13 +40,47 @@ struct ContentView: View {
                 .accessibilityIdentifier("settings")
             }
             .padding(.horizontal)
-            DisplayView()
-            KeyboardView()
+            if UIDevice.current.userInterfaceIdiom == .pad {
+                GeometryReader { geometry in
+                    tabletLayout(in: geometry.size)
+                }
+            } else {
+                DisplayView()
+                KeyboardView()
+            }
         }
         .sheet(isPresented: $showingHistory) { HistoryView(calculator: calculator) }
         .sheet(isPresented: $showingHelp) { CalculatorHelp() }
         .sheet(isPresented: $showingSettings) { FactorSettings(calculator: calculator) }
         .environmentObject(calculator)
+    }
+
+    @ViewBuilder
+    private func tabletLayout(in size: CGSize) -> some View {
+        let horizontal = size.width >= 760 && size.width > size.height
+        // Keep space for two visible rows and allow the keypad to shrink in narrow windows.
+        let availableWidth = horizontal ? size.width * 0.55 : size.width
+        let availableHeight = horizontal ? size.height : size.height - 116
+        let side = max(1, min(108, floor((availableWidth - 48) / 5),
+                              floor((availableHeight - 64) / 5)))
+        let keypad = KeyboardView(keySize: side)
+        if horizontal {
+            HStack(alignment: .bottom, spacing: 16) {
+                DisplayView()
+                Divider()
+                keypad
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 12)
+        } else {
+            VStack(spacing: 8) {
+                DisplayView()
+                keypad
+            }
+            .frame(maxWidth: max(360, side * 5 + 48))
+            .frame(maxWidth: .infinity)
+            .padding(.bottom, 8)
+        }
     }
 }
 
