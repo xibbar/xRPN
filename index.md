@@ -3,9 +3,20 @@ layout: default
 title: xRPN Support
 ---
 
+<link rel="stylesheet" href="gallery.css">
+
 # xRPN — サポート
 
 iPhone・iPadで使える無料の逆ポーランド記法（RPN）電卓です。数字を先に、演算子を最後に入力します。緑の矢印が ENTER です。
+
+## 画面と使い方
+
+<div class="xr-shots" lang="ja">
+  <figure><a href="screenshots/ja-stack.png"><img src="screenshots/ja-stack.png" width="600" height="1303" loading="lazy" alt="8、3、5を順に入力したスタック"></a><figcaption><strong>計算</strong>緑の矢印で数値を確定します。</figcaption></figure>
+  <figure><a href="screenshots/ja-history.png"><img src="screenshots/ja-history.png" width="600" height="1303" loading="lazy" alt="10 − 3、5 × 5、100 × 1.1 の計算履歴"></a><figcaption><strong>履歴</strong>式をタップすると答えをもう一度使えます。</figcaption></figure>
+  <figure><a href="screenshots/ja-settings.png"><img src="screenshots/ja-settings.png" width="600" height="1303" loading="lazy" alt="消費税率と坪換算係数、小数桁数の設定"></a><figcaption><strong>設定</strong>税率や小数の表示桁数を変更できます。</figcaption></figure>
+  <figure><a href="screenshots/ja-landscape.png"><img src="screenshots/ja-landscape.png" width="1440" height="1080" loading="lazy" alt="左に数値、右にキーを並べたiPadの計算画面"></a><figcaption><strong>iPadの横画面</strong>左側の数値を見ながら右側のキーで計算できます。</figcaption></figure>
+</div>
 
 ## 最初の計算
 
@@ -32,6 +43,17 @@ AC で入力とスタックを消してから、左から順に押してくだ�
 ## English support
 
 xRPN is a free RPN calculator for iPhone and iPad. Enter the numbers before the operator. The green arrow is ENTER.
+
+## Screenshots
+
+<div class="xr-shots" lang="en">
+  <figure><a href="screenshots/en-stack.png"><img src="screenshots/en-stack.png" width="600" height="1303" loading="lazy" alt="Stack showing 8, 3 and 5"></a><figcaption><strong>Calculator</strong>Tap the green arrow to enter a number.</figcaption></figure>
+  <figure><a href="screenshots/en-history.png"><img src="screenshots/en-history.png" width="600" height="1303" loading="lazy" alt="History showing subtraction, multiplication and tax calculations"></a><figcaption><strong>History</strong>Tap a calculation to reuse its result.</figcaption></figure>
+  <figure><a href="screenshots/en-settings.png"><img src="screenshots/en-settings.png" width="600" height="1303" loading="lazy" alt="Tax rate, tsubo conversion and decimal settings"></a><figcaption><strong>Settings</strong>Adjust the tax rate and decimal places.</figcaption></figure>
+  <figure><a href="screenshots/en-landscape.png"><img src="screenshots/en-landscape.png" width="1440" height="1080" loading="lazy" alt="iPad with the stack on the left and keypad on the right"></a><figcaption><strong>iPad in landscape</strong>Keep the stack in view while you type on the right.</figcaption></figure>
+</div>
+
+### Quick start
 
 - Subtract 3 from 10 with **10 → ENTER → 3 → −**. The result is 7.
 - Square 5 with **5 → ENTER → ×**. The result is 25.
