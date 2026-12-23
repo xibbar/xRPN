@@ -9,8 +9,13 @@ import SwiftUI
 
 
 struct ContentView: View {
-    @StateObject private var calculator = CalculatorModel()
+    @StateObject private var calculator: CalculatorModel
 
+    init(defaults: UserDefaults? = nil) {
+        _calculator = StateObject(wrappedValue: CalculatorModel(defaults: defaults))
+    }
+
+    @State private var showingHelp = false
     @State private var showingHistory = false
     @State private var showingSettings = false
 
@@ -23,6 +28,11 @@ struct ContentView: View {
                 }
                 .accessibilityIdentifier("history")
                 Spacer()
+                Button { showingHelp = true } label: {
+                    Image(systemName: "questionmark.circle").frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("使い方")
+                .accessibilityIdentifier("help")
                 Button { showingSettings = true } label: {
                     Image(systemName: "gearshape").frame(width: 44, height: 44)
                 }
@@ -34,7 +44,8 @@ struct ContentView: View {
             KeyboardView()
         }
         .sheet(isPresented: $showingHistory) { HistoryView(calculator: calculator) }
-        .sheet(isPresented: $showingSettings) { FactorSettings() }
+        .sheet(isPresented: $showingHelp) { CalculatorHelp() }
+        .sheet(isPresented: $showingSettings) { FactorSettings(calculator: calculator) }
         .environmentObject(calculator)
     }
 }
@@ -49,6 +60,7 @@ struct ContentViewPreviews: PreviewProvider {
 }
 
 private struct HistoryView: View {
+    @State private var confirmingClear = false
     @ObservedObject var calculator: CalculatorModel
     @Environment(\.dismiss) private var dismiss
 
@@ -56,6 +68,15 @@ private struct HistoryView: View {
         VStack {
             HStack {
                 Text("計算履歴").font(.headline)
+                if !calculator.history.isEmpty {
+                    Button("全削除", role: .destructive) { confirmingClear = true }
+                        .confirmationDialog("計算履歴をすべて削除しますか？", isPresented: $confirmingClear, titleVisibility: .visible) {
+                            Button("すべて削除", role: .destructive) { calculator.deleteHistory() }
+                            Button("キャンセル", role: .cancel) {}
+                        } message: {
+                            Text("スタックと入力欄は残ります。履歴の削除は取り消せません。")
+                        }
+                }
                 Spacer()
                 Button("閉じる") { dismiss() }
             }.padding()
@@ -77,6 +98,9 @@ private struct HistoryView: View {
                         }.frame(maxWidth: .infinity, alignment: .trailing)
                     }
                     .accessibilityIdentifier("history.result")
+                    .swipeActions {
+                        Button("削除", role: .destructive) { calculator.deleteHistory(id: item.id) }
+                    }
                 }
             }
         }
@@ -84,6 +108,10 @@ private struct HistoryView: View {
 }
 
 struct FactorSettings: View {
+    @ObservedObject var calculator: CalculatorModel
+    @State private var digits = 7
+    @State private var grouping = true
+    @State private var haptics = true
     @Environment(\.dismiss) private var dismiss
     @AppStorage("taxPercent") private var tax = "10"
     @AppStorage("tsuboFactor") private var tsubo = "3.305"
@@ -106,6 +134,7 @@ struct FactorSettings: View {
                 Spacer()
                 Button("保存") {
                     guard let rate = Self.number(percent), let value = Self.number(factor), value > 0 else { return }
+                    calculator.configure(digits: digits, grouping: grouping, haptics: haptics)
                     tax = rate.description
                     tsubo = value.description
                     dismiss()
@@ -118,8 +147,57 @@ struct FactorSettings: View {
                 Section("坪換算係数（1坪あたりの平方メートル）") {
                     TextField("3.305", text: $factor).accessibilityIdentifier("tsuboFactor")
                 }
-                Button("初期値に戻す") { percent = "10"; factor = "3.305" }
+                Section("表示と操作") {
+                    Stepper("小数点以下 最大\(digits)桁", value: $digits, in: 0...15)
+                    Toggle("桁区切り", isOn: $grouping)
+                    Toggle("コピー・警告時の振動", isOn: $haptics)
+                }
+                Button("初期値に戻す") {
+                    percent = "10"
+                    factor = "3.305"
+                    digits = 7
+                    grouping = true
+                    haptics = true
+                }
             }.keyboardType(.decimalPad)
-        }.onAppear { percent = tax; factor = tsubo }
+        }.onAppear {
+            percent = tax
+            factor = tsubo
+            digits = calculator.fractionDigits
+            grouping = calculator.grouping
+            haptics = calculator.haptics
+        }
+    }
+}
+
+private struct CalculatorHelp: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack {
+            HStack {
+                Text("使い方").font(.headline)
+                Spacer()
+                Button("閉じる") { dismiss() }
+            }.padding()
+            List {
+                Section("まずは 10 − 3 を計算") {
+                    Text("10 → 緑の矢印（ENTER）→ 3 → −").bold()
+                    Text("答えは 7 です。数値を先に入力し、最後に演算キーを押します。")
+                    Text("ENTER は数値を積み、入力欄にも残します。次の数字で新しい入力が始まります。5 → ENTER → × なら 25 です。")
+                }
+                Section("スタックと入力欄") {
+                    Text("下側がスタックの先頭です。オレンジは入力中の数値です。± は符号を反転し、左右の矢印は上位2つの値を交換します。")
+                    Text("数値をタップすると表示用に丸める前の値をコピーできます。確定した行は長押しして上下に移動、左スワイプで削除できます。")
+                    Text("⌫ は1文字削除。▼ は入力を消し、入力がなければ先頭を削除します。AC は入力とスタックを消します。戻る矢印で直前の1操作を取り消せます。")
+                }
+                Section("坪と税") {
+                    Text("坪と税は設定した係数を入力します。10 → 坪 → × で平方メートルに、100 → 税 → × で税込額に換算します。逆の換算には ÷ を使います。")
+                }
+                Section("保存と履歴") {
+                    Text("入力、スタック、直近100件の計算履歴は端末に保存されます。履歴の式をタップすると結果を再利用できます。左スワイプで1件、全削除で全件を消せます。履歴の削除は取り消せません。")
+                }
+            }
+        }
     }
 }

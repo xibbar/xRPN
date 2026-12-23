@@ -83,7 +83,7 @@ struct DisplayView: View {
 
     private func copy(_ text: String) {
         UIPasteboard.general.string = text
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        if calculator.haptics { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
         copyNotice = UUID()
         UIAccessibility.post(notification: .announcement, argument: "コピーしました")
     }

@@ -1,8 +1,8 @@
 import Foundation
 
 /// X は stack[0]。ENTER直後は同じ数値が入力欄にも残る。
-struct RPNEngine: Equatable {
-    enum Operation: String {
+struct RPNEngine: Equatable, Codable {
+    enum Operation: String, Codable {
         case add = "+", subtract = "-", multiply = "*", divide = "/"
     }
 

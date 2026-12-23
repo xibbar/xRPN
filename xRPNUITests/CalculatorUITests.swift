@@ -6,6 +6,7 @@ final class CalculatorUITests: XCTestCase {
     private func launch() -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchArguments = ["-xRPN-UI-Test", "-xRPN-Reset"]
         app.launch()
         return app
     }
@@ -175,5 +176,25 @@ final class CalculatorUITests: XCTestCase {
         expect(app, "entry", "3")
         press(app, "2", "+")
         expect(app, "stack.top", "5")
+    }
+
+    @MainActor
+    func testRestartHelpAndClearHistory() {
+        let app = launch()
+        press(app, "8", "enter", "2", "+", "5", ".")
+        app.terminate()
+        app.launchArguments = ["-xRPN-UI-Test"]
+        app.launch()
+        expect(app, "stack.top", "10")
+        expect(app, "entry", "5.")
+        app.buttons["help"].tap()
+        XCTAssertTrue(app.staticTexts["使い方"].waitForExistence(timeout: 3))
+        app.buttons["閉じる"].tap()
+        app.buttons["history"].tap()
+        app.buttons["全削除"].tap()
+        app.buttons["すべて削除"].tap()
+        XCTAssertTrue(app.staticTexts["まだ計算履歴がありません"].waitForExistence(timeout: 3))
+        app.buttons["閉じる"].tap()
+        expect(app, "entry", "5.")
     }
 }

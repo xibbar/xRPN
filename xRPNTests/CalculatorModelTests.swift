@@ -539,3 +539,56 @@ final class CalculatorToolsTests: XCTestCase {
         XCTAssertEqual(model.entryCopyText, "-1234.")
     }
 }
+
+@MainActor
+final class PersistenceTests: XCTestCase {
+    func testRestartAndHistoryDeletion() throws {
+        let name = UUID().uuidString
+        let store = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { store.removePersistentDomain(forName: name) }
+        let first = CalculatorModel(stack: [3, 1], defaults: store)
+        first.calculate("/")
+        first.inputDigits("2")
+        first.calculate("+")
+        first.inputDigits("4")
+        first.toggleSign()
+        first.inputDecimalPoint()
+        first.inputDigits("00")
+        first.enter()
+        let next = CalculatorModel(defaults: store)
+        XCTAssertEqual(next.stack, first.stack)
+        XCTAssertEqual(next.entry, "-4.00")
+        XCTAssertTrue(next.shouldReplaceEntry)
+        XCTAssertEqual(next.history.map(\.id), first.history.map(\.id))
+        XCTAssertEqual(next.history.last?.result, Decimal(1) / 3)
+        next.inputDigits("9")
+        XCTAssertEqual(next.entry, "9")
+        next.deleteHistory(id: try XCTUnwrap(first.history.first?.id))
+        XCTAssertEqual(CalculatorModel(defaults: store).history.count, 1)
+        next.clearAll()
+        next.deleteHistory()
+        next.undo()
+        let final = CalculatorModel(defaults: store)
+        XCTAssertTrue(final.history.isEmpty)
+        XCTAssertEqual(final.stack, first.stack)
+        XCTAssertEqual(final.entry, "9")
+    }
+
+    func testPreferencesAndLimit() throws {
+        let name = UUID().uuidString
+        let store = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { store.removePersistentDomain(forName: name) }
+        let model = CalculatorModel(stack: [1234], defaults: store)
+        model.configure(digits: 2, grouping: false, haptics: false)
+        for _ in 0..<101 {
+            model.inputDigits("1")
+            model.calculate("+")
+        }
+        let restored = CalculatorModel(defaults: store)
+        XCTAssertEqual(restored.history.count, 100)
+        XCTAssertEqual(restored.history.first?.result, 1335)
+        XCTAssertEqual(restored.history.last?.result, 1236)
+        XCTAssertEqual(restored.formattedNumber(Decimal(1234567) / 1000), "1234.57")
+        XCTAssertFalse(restored.haptics)
+    }
+}

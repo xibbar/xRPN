@@ -9,8 +9,8 @@ final class CalculatorModel: ObservableObject {
         var copyText: String { NSDecimalNumber(decimal: value).stringValue }
     }
 
-    struct Calculation: Identifiable {
-        let id = UUID()
+    struct Calculation: Identifiable, Codable {
+        private(set) var id = UUID()
         let left: Decimal
         let operation: RPNEngine.Operation
         let right: Decimal
@@ -20,7 +20,7 @@ final class CalculatorModel: ObservableObject {
     private struct Snapshot {
         let engine: RPNEngine
         let ids: [UUID]
-        let history: [Calculation]
+        var history: [Calculation]
     }
 
     @Published private var previous: Snapshot?
@@ -33,6 +33,7 @@ final class CalculatorModel: ObservableObject {
         rowIDs = previous.ids
         history = previous.history
         self.previous = nil
+        save()
     }
 
     func recall(_ result: Decimal) { send(.recall(result)) }
@@ -50,9 +51,59 @@ final class CalculatorModel: ObservableObject {
     }()
     private let feedbackGenerator = UINotificationFeedbackGenerator()
 
-    init(stack: [Decimal] = []) {
-        engine = RPNEngine(stack: stack)
-        rowIDs = stack.map { _ in UUID() }
+    private struct SavedState: Codable {
+        let engine: RPNEngine
+        let history: [Calculation]
+    }
+
+    private let defaults: UserDefaults?
+    private static let stateKey = "calculator.state.v1"
+    @Published private(set) var fractionDigits = 7
+    @Published private(set) var grouping = true
+    @Published private(set) var haptics = true
+
+    init(stack: [Decimal] = [], defaults: UserDefaults? = nil) {
+        self.defaults = defaults
+        let saved = defaults?.data(forKey: Self.stateKey).flatMap {
+            try? PropertyListDecoder().decode(SavedState.self, from: $0)
+        }
+        let restored = saved?.engine ?? RPNEngine(stack: stack)
+        engine = restored
+        rowIDs = restored.stack.map { _ in UUID() }
+        history = Array((saved?.history ?? []).prefix(100))
+        fractionDigits = min(15, max(0, defaults?.object(forKey: "fractionDigits") as? Int ?? 7))
+        grouping = defaults?.object(forKey: "grouping") as? Bool ?? true
+        haptics = defaults?.object(forKey: "haptics") as? Bool ?? true
+        formatter.maximumFractionDigits = fractionDigits
+        formatter.usesGroupingSeparator = grouping
+    }
+
+    func configure(digits: Int, grouping: Bool, haptics: Bool) {
+        fractionDigits = min(15, max(0, digits))
+        self.grouping = grouping
+        self.haptics = haptics
+        formatter.maximumFractionDigits = fractionDigits
+        formatter.usesGroupingSeparator = grouping
+        defaults?.set(fractionDigits, forKey: "fractionDigits")
+        defaults?.set(grouping, forKey: "grouping")
+        defaults?.set(haptics, forKey: "haptics")
+    }
+
+    private func save() {
+        guard let defaults else { return }
+        let state = SavedState(engine: engine, history: history)
+        do {
+            defaults.set(try PropertyListEncoder().encode(state), forKey: Self.stateKey)
+        } catch {
+            assertionFailure("計算状態の保存に失敗しました: \(error)")
+        }
+    }
+
+    func deleteHistory(id: UUID? = nil) {
+        history.removeAll { id == nil || $0.id == id }
+        // 計算の取り消しで削除済みの履歴が復活しないようにする。
+        previous?.history.removeAll { id == nil || $0.id == id }
+        save()
     }
 
     var entry: String { engine.entry }
@@ -75,9 +126,10 @@ final class CalculatorModel: ObservableObject {
             } else if engine != before.engine || rowIDs != before.ids {
                 previous = before
             }
+            save()
             return true
         } catch {
-            feedbackGenerator.notificationOccurred(.warning)
+            if haptics { feedbackGenerator.notificationOccurred(.warning) }
             return false
         }
     }
@@ -86,7 +138,7 @@ final class CalculatorModel: ObservableObject {
 
     func calculate(_ symbol: String) {
         guard let operation = RPNEngine.Operation(rawValue: symbol) else {
-            feedbackGenerator.notificationOccurred(.warning)
+            if haptics { feedbackGenerator.notificationOccurred(.warning) }
             return
         }
         send(.calculate(operation))
@@ -161,7 +213,7 @@ final class CalculatorModel: ObservableObject {
         var display = digits.isEmpty ? "0" : ""
         let count = digits.count
         for (index, digit) in digits.enumerated() {
-            if index > 0 && (count - index).isMultiple(of: 3) { display.append(",") }
+            if grouping && index > 0 && (count - index).isMultiple(of: 3) { display.append(",") }
             display.append(digit)
         }
         return (entry.hasPrefix("-") ? "-" : "") + display + entry[integer.endIndex...]
