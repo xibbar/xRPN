@@ -690,6 +690,40 @@
           }
         }
       }
+    },
+    "プライバシーポリシー" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシーポリシー"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        }
+      }
+    },
+    "privacy.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2026年12月23日\n\nxRPNはアカウント登録なしで使えます。開発者はアプリを通じて個人情報や計算内容を収集しません。広告、行動追跡、独自のアクセス解析はありません。\n\n入力中の数値、スタック、直近100件の計算履歴、設定は、次回も使えるように端末内に保存します。端末の設定によってはバックアップに含まれることがあります。\n\nACで入力とスタックを消せます。履歴は別に残ります。「履歴」で左にスワイプして1件ずつ削除するか、「全削除」でまとめて消せます。設定は「初期値に戻す」を押して保存してください。\n\n数値をタップするとシステムのクリップボードにコピーされます。設定によっては他のApple製デバイスでも貼り付けられます。アプリで履歴を削除してもコピー内容は消えません。\n\n問い合わせにはGitHub Issuesを利用します。投稿は公開されます。個人情報や実際の計算内容は書かないでください。外部サイトの利用には各サービスのプライバシーポリシーが適用されます。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "December 23, 2026\n\nNo account is required. The developer does not collect personal information or calculations through xRPN. The app has no ads, tracking or third-party analytics.\n\nYour current entry, stack, last 100 calculations and preferences are saved on your device so you can resume later. Device backups may include this data.\n\nAC clears the entry and stack. History is separate. In History, swipe left to delete one calculation or choose Clear All to remove all of them. To reset preferences, select Restore Defaults and save.\n\nTapping a number copies it to the system clipboard. Depending on your settings, you may also be able to paste it on other Apple devices. Clearing history does not clear the clipboard.\n\nSupport requests use GitHub Issues. Posts are public. Do not include personal information or real calculations. External sites have their own privacy policies."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

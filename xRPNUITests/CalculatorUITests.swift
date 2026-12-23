@@ -223,4 +223,21 @@ final class CalculatorUITests: XCTestCase {
         app.buttons["history"].tap()
         XCTAssertTrue(app.staticTexts["No calculations yet"].waitForExistence(timeout: 5))
     }
+
+    @MainActor
+    func testPrivacyPolicyInSettings() {
+        for (language, title, excerpt) in [
+            ("ja", "プライバシーポリシー", "開発者はアプリを通じて"),
+            ("en", "Privacy Policy", "No account is required")
+        ] {
+            let app = launch(language: language)
+            app.buttons["settings"].tap()
+            let policy = app.buttons[title]
+            XCTAssertTrue(policy.waitForExistence(timeout: 5))
+            if !policy.isHittable { app.swipeUp() }
+            policy.tap()
+            let body = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", excerpt)).firstMatch
+            XCTAssertTrue(body.waitForExistence(timeout: 5))
+        }
+    }
 }

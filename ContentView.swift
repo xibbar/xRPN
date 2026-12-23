@@ -193,6 +193,13 @@ struct FactorSettings: View {
                     grouping = true
                     haptics = true
                 }
+                DisclosureGroup("プライバシーポリシー") {
+                    Text("privacy.body")
+                        .font(.body)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("privacy.body")
+                    Link("GitHub Issues", destination: URL(string: "https://github.com/xibbar/xRPN/issues")!)
+                }
             }.keyboardType(.decimalPad)
         }.onAppear {
             percent = tax
